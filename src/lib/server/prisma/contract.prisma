@@ -1,5 +1,4 @@
 // use prisma-8
-
 capabilities {
   +sqlite3_38
   +sqliteDriver
@@ -11,13 +10,15 @@ model Dynasty {
   name    String
   authors Author[]
   posts   Post[]
+
+  @@map("dynasty")
 }
 
 // 诗人
 model Author {
   id        Int       @id @default(autoincrement())
   // 朝代
-  dynastyId Int       @default(0)
+  dynastyId Int       @default(0) @map("dynasty_id")
   // 全名
   fullname  String    @default("")
   // 字
@@ -26,19 +27,21 @@ model Author {
   pseudonym String    @default("")
   // 生辰
   birth     String    @default("")
-  // 
+  //
   death     String    @default("")
   // 访问量
   visited   Int       @default(0)
   // 简介
   profiles  String
   // 创建时间
-  createdAt DateTime  @default(now())
+  createdAt DateTime  @default(now()) @map("created_at")
   // 更新时间
-  updatedAt DateTime? @default(now())
+  updatedAt DateTime? @default(now()) @map("updated_at")
   // 关联的诗词
   posts     Post[]
   dynasty   Dynasty   @relation(fields: [dynastyId], references: [id])
+
+  @@map("author")
 }
 
 // 诗词类型 七绝
@@ -47,75 +50,85 @@ model Form {
   name    String
   visited Int    @default(0)
   posts   Post[]
+
+  @@map("form")
 }
 
 // 诗词主表
 model Post {
-  id        Int       @id @default(autoincrement())
-  dynastyId Int
-  authorId  Int
+  id          Int            @id @default(autoincrement())
+  dynastyId   Int            @map("dynasty_id")
+  authorId    Int            @map("author_id")
   // 类型 五绝 七绝
-  formId    Int
-  title     String
-  tags      String    @default("")
+  formId      Int            @map("form_id")
+  title       String
+  tags        String         @default("")
   // 查询次数
-  visited   Int       @default(0)
+  visited     Int            @default(0)
   // 创建时间
-  createdAt DateTime  @default(now())
+  createdAt   DateTime       @default(now()) @map("created_at")
   // 更新时间
-  updatedAt DateTime? @default(now())
+  updatedAt   DateTime?      @default(now()) @map("updated_at")
 
   contents    Content[]
   corrections Correction[]
   favorites   UserFavorite[]
 
-  author  Author  @relation(fields: [authorId], references: [id])
-  form    Form    @relation(fields: [formId], references: [id])
-  dynasty Dynasty @relation(fields: [dynastyId], references: [id])
+  author      Author         @relation(fields: [authorId], references: [id])
+  form        Form           @relation(fields: [formId], references: [id])
+  dynasty     Dynasty        @relation(fields: [dynastyId], references: [id])
+
+  @@map("post")
 }
 
 // 诗词内容
 model Content {
   id      Int    @id @default(autoincrement())
-  postId  Int
+  postId  Int    @map("post_id")
   content String
   post    Post   @relation(fields: [postId], references: [id])
+
+  @@map("content")
 }
 
 // 用户
 model User {
-  id        Int      @id @default(autoincrement())
+  id          Int            @id @default(autoincrement())
   //
-  fullname  String
+  fullname    String
   // 密码
-  hash      String
+  hash        String
   // 是否是管理员
-  adm       Boolean  @default(false)
+  adm         Boolean        @default(false)
   // 是否冻结
-  frozen    Boolean  @default(false)
+  frozen      Boolean        @default(false)
   // 创建时间
-  createdAt DateTime @default(now())
+  createdAt   DateTime       @default(now()) @map("created_at")
 
   favorites   UserFavorite[]
   corrections Correction[]
+
+  @@map("user")
 }
 
 // 收藏夹
 model UserFavorite {
   id        Int      @id @default(autoincrement())
-  userId    Int
-  postId    Int
+  userId    Int      @map("user_id")
+  postId    Int      @map("post_id")
   // 收藏时间
-  createdAt DateTime @default(now())
+  createdAt DateTime @default(now()) @map("created_at")
   user      User     @relation(fields: [userId], references: [id])
   post      Post     @relation(fields: [postId], references: [id])
+
+  @@map("user_favorite")
 }
 
 // 纠错信息
 model Correction {
   id          Int       @id @default(autoincrement())
-  postId      Int
-  userId      Int?
+  postId      Int       @map("post_id")
+  userId      Int?      @map("user_id")
   // 纠错类型 1 诗人简介 2 诗词内容
   type        Int
   // 纠错信息
@@ -123,26 +136,30 @@ model Correction {
   // 是否处理
   processed   Boolean   @default(false)
   // 处理时间
-  processedAt DateTime?
+  processedAt DateTime? @map("processed_at")
   // 创建时间
-  createdAt   DateTime  @default(now())
+  createdAt   DateTime  @default(now()) @map("created_at")
 
-  post Post  @relation(fields: [postId], references: [id])
-  user User? @relation(fields: [userId], references: [id])
+  post        Post      @relation(fields: [postId], references: [id])
+  user        User?     @relation(fields: [userId], references: [id])
+
+  @@map("correction")
 }
 
 // 字典
 model Dict {
   id          Int     @id @default(autoincrement())
-  parentId    Int?
+  parentId    Int?    @map("parent_id")
   key         String
   label       String
   value       String
-  orderNumber Int     @default(99)
+  orderNumber Int     @default(99) @map("order_number")
   enabled     Boolean @default(true)
 
-  parent     Dict?  @relation("parent", fields: [parentId], references: [id])
-  attributes Dict[] @relation("parent")
+  parent      Dict?   @relation("parent", fields: [parentId], references: [id])
+  attributes  Dict[]  @relation("parent")
+
+  @@map("dict")
 }
 
 model Configuration {
@@ -151,4 +168,6 @@ model Configuration {
   label String
   value String
   desc  String @default("")
+
+  @@map("configuration")
 }

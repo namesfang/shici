@@ -17,7 +17,7 @@ import type {
 } from '@prisma/orm-sqlite/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'af0aba238676bd1eaa2035078a5dbe33b08f952de2b2314706f95d3958e372e3'>;
+  StorageHashBase<'38b16022db2495ba64108203df1c047f72b10b38f899980d0251ee601b1bff00'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'9b8b51d2caea1e538fa1c8d18e20a0e0b08051d67a1be828489cc796fd9e6a20'>;
@@ -355,7 +355,7 @@ type ContractBase = Omit<
         readonly kind: 'sqlite-namespace';
         readonly entries: {
           readonly table: {
-            readonly Author: {
+            readonly author: {
               columns: {
                 readonly birth: {
                   readonly dataType: 'sqlite/text';
@@ -377,7 +377,7 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
-                readonly createdAt: {
+                readonly created_at: {
                   readonly dataType: 'sqlite/datetime';
                   readonly codecId: 'sqlite/datetime@1';
                   readonly nullable: false;
@@ -394,7 +394,7 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
-                readonly dynastyId: {
+                readonly dynasty_id: {
                   readonly dataType: 'sqlite/integer';
                   readonly codecId: 'sqlite/integer@1';
                   readonly nullable: false;
@@ -440,7 +440,7 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
-                readonly updatedAt: {
+                readonly updated_at: {
                   readonly dataType: 'sqlite/datetime';
                   readonly codecId: 'sqlite/datetime@1';
                   readonly nullable: true;
@@ -462,9 +462,9 @@ type ContractBase = Omit<
               uniques: readonly [];
               indexes: readonly [
                 {
-                  readonly name: 'Author_dynastyId_idx_9dec3930';
-                  readonly prefix: 'Author_dynastyId_idx';
-                  readonly columns: readonly ['dynastyId'];
+                  readonly name: 'author_dynasty_id_idx_4e891888';
+                  readonly prefix: 'author_dynasty_id_idx';
+                  readonly columns: readonly ['dynasty_id'];
                   readonly unique: false;
                 },
               ];
@@ -472,18 +472,18 @@ type ContractBase = Omit<
                 {
                   readonly source: {
                     readonly namespaceId: 'unbound' & NamespaceId;
-                    readonly tableName: 'Author';
-                    readonly columns: readonly ['dynastyId'];
+                    readonly tableName: 'author';
+                    readonly columns: readonly ['dynasty_id'];
                   };
                   readonly target: {
                     readonly namespaceId: 'unbound' & NamespaceId;
-                    readonly tableName: 'Dynasty';
+                    readonly tableName: 'dynasty';
                     readonly columns: readonly ['id'];
                   };
                 },
               ];
             };
-            readonly Configuration: {
+            readonly configuration: {
               columns: {
                 readonly desc: {
                   readonly dataType: 'sqlite/text';
@@ -529,7 +529,7 @@ type ContractBase = Omit<
               indexes: readonly [];
               foreignKeys: readonly [];
             };
-            readonly Content: {
+            readonly content: {
               columns: {
                 readonly content: {
                   readonly dataType: 'sqlite/text';
@@ -547,7 +547,7 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
-                readonly postId: {
+                readonly post_id: {
                   readonly dataType: 'sqlite/integer';
                   readonly codecId: 'sqlite/integer@1';
                   readonly nullable: false;
@@ -558,9 +558,9 @@ type ContractBase = Omit<
               uniques: readonly [];
               indexes: readonly [
                 {
-                  readonly name: 'Content_postId_idx_a7a72715';
-                  readonly prefix: 'Content_postId_idx';
-                  readonly columns: readonly ['postId'];
+                  readonly name: 'content_post_id_idx_865a6df2';
+                  readonly prefix: 'content_post_id_idx';
+                  readonly columns: readonly ['post_id'];
                   readonly unique: false;
                 },
               ];
@@ -568,18 +568,18 @@ type ContractBase = Omit<
                 {
                   readonly source: {
                     readonly namespaceId: 'unbound' & NamespaceId;
-                    readonly tableName: 'Content';
-                    readonly columns: readonly ['postId'];
+                    readonly tableName: 'content';
+                    readonly columns: readonly ['post_id'];
                   };
                   readonly target: {
                     readonly namespaceId: 'unbound' & NamespaceId;
-                    readonly tableName: 'Post';
+                    readonly tableName: 'post';
                     readonly columns: readonly ['id'];
                   };
                 },
               ];
             };
-            readonly Correction: {
+            readonly correction: {
               columns: {
                 readonly content: {
                   readonly dataType: 'sqlite/text';
@@ -587,7 +587,7 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
-                readonly createdAt: {
+                readonly created_at: {
                   readonly dataType: 'sqlite/datetime';
                   readonly codecId: 'sqlite/datetime@1';
                   readonly nullable: false;
@@ -604,7 +604,7 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
-                readonly postId: {
+                readonly post_id: {
                   readonly dataType: 'sqlite/integer';
                   readonly codecId: 'sqlite/integer@1';
                   readonly nullable: false;
@@ -620,7 +620,7 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
-                readonly processedAt: {
+                readonly processed_at: {
                   readonly dataType: 'sqlite/datetime';
                   readonly codecId: 'sqlite/datetime@1';
                   readonly nullable: true;
@@ -632,7 +632,7 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
-                readonly userId: {
+                readonly user_id: {
                   readonly dataType: 'sqlite/integer';
                   readonly codecId: 'sqlite/integer@1';
                   readonly nullable: true;
@@ -643,15 +643,15 @@ type ContractBase = Omit<
               uniques: readonly [];
               indexes: readonly [
                 {
-                  readonly name: 'Correction_postId_idx_a7a72715';
-                  readonly prefix: 'Correction_postId_idx';
-                  readonly columns: readonly ['postId'];
+                  readonly name: 'correction_post_id_idx_865a6df2';
+                  readonly prefix: 'correction_post_id_idx';
+                  readonly columns: readonly ['post_id'];
                   readonly unique: false;
                 },
                 {
-                  readonly name: 'Correction_userId_idx_a489d58a';
-                  readonly prefix: 'Correction_userId_idx';
-                  readonly columns: readonly ['userId'];
+                  readonly name: 'correction_user_id_idx_6c952402';
+                  readonly prefix: 'correction_user_id_idx';
+                  readonly columns: readonly ['user_id'];
                   readonly unique: false;
                 },
               ];
@@ -659,30 +659,30 @@ type ContractBase = Omit<
                 {
                   readonly source: {
                     readonly namespaceId: 'unbound' & NamespaceId;
-                    readonly tableName: 'Correction';
-                    readonly columns: readonly ['postId'];
+                    readonly tableName: 'correction';
+                    readonly columns: readonly ['post_id'];
                   };
                   readonly target: {
                     readonly namespaceId: 'unbound' & NamespaceId;
-                    readonly tableName: 'Post';
+                    readonly tableName: 'post';
                     readonly columns: readonly ['id'];
                   };
                 },
                 {
                   readonly source: {
                     readonly namespaceId: 'unbound' & NamespaceId;
-                    readonly tableName: 'Correction';
-                    readonly columns: readonly ['userId'];
+                    readonly tableName: 'correction';
+                    readonly columns: readonly ['user_id'];
                   };
                   readonly target: {
                     readonly namespaceId: 'unbound' & NamespaceId;
-                    readonly tableName: 'User';
+                    readonly tableName: 'user';
                     readonly columns: readonly ['id'];
                   };
                 },
               ];
             };
-            readonly Dict: {
+            readonly dict: {
               columns: {
                 readonly enabled: {
                   readonly dataType: 'sqlite/boolean';
@@ -716,7 +716,7 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
-                readonly orderNumber: {
+                readonly order_number: {
                   readonly dataType: 'sqlite/integer';
                   readonly codecId: 'sqlite/integer@1';
                   readonly nullable: false;
@@ -726,7 +726,7 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
-                readonly parentId: {
+                readonly parent_id: {
                   readonly dataType: 'sqlite/integer';
                   readonly codecId: 'sqlite/integer@1';
                   readonly nullable: true;
@@ -743,9 +743,9 @@ type ContractBase = Omit<
               uniques: readonly [];
               indexes: readonly [
                 {
-                  readonly name: 'Dict_parentId_idx_6a68f597';
-                  readonly prefix: 'Dict_parentId_idx';
-                  readonly columns: readonly ['parentId'];
+                  readonly name: 'dict_parent_id_idx_ab33b399';
+                  readonly prefix: 'dict_parent_id_idx';
+                  readonly columns: readonly ['parent_id'];
                   readonly unique: false;
                 },
               ];
@@ -753,18 +753,18 @@ type ContractBase = Omit<
                 {
                   readonly source: {
                     readonly namespaceId: 'unbound' & NamespaceId;
-                    readonly tableName: 'Dict';
-                    readonly columns: readonly ['parentId'];
+                    readonly tableName: 'dict';
+                    readonly columns: readonly ['parent_id'];
                   };
                   readonly target: {
                     readonly namespaceId: 'unbound' & NamespaceId;
-                    readonly tableName: 'Dict';
+                    readonly tableName: 'dict';
                     readonly columns: readonly ['id'];
                   };
                 },
               ];
             };
-            readonly Dynasty: {
+            readonly dynasty: {
               columns: {
                 readonly id: {
                   readonly dataType: 'sqlite/integer';
@@ -788,7 +788,7 @@ type ContractBase = Omit<
               indexes: readonly [];
               foreignKeys: readonly [];
             };
-            readonly Form: {
+            readonly form: {
               columns: {
                 readonly id: {
                   readonly dataType: 'sqlite/integer';
@@ -822,28 +822,28 @@ type ContractBase = Omit<
               indexes: readonly [];
               foreignKeys: readonly [];
             };
-            readonly Post: {
+            readonly post: {
               columns: {
-                readonly authorId: {
+                readonly author_id: {
                   readonly dataType: 'sqlite/integer';
                   readonly codecId: 'sqlite/integer@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
-                readonly createdAt: {
+                readonly created_at: {
                   readonly dataType: 'sqlite/datetime';
                   readonly codecId: 'sqlite/datetime@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
                 };
-                readonly dynastyId: {
+                readonly dynasty_id: {
                   readonly dataType: 'sqlite/integer';
                   readonly codecId: 'sqlite/integer@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
-                readonly formId: {
+                readonly form_id: {
                   readonly dataType: 'sqlite/integer';
                   readonly codecId: 'sqlite/integer@1';
                   readonly nullable: false;
@@ -875,7 +875,7 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
-                readonly updatedAt: {
+                readonly updated_at: {
                   readonly dataType: 'sqlite/datetime';
                   readonly codecId: 'sqlite/datetime@1';
                   readonly nullable: true;
@@ -897,21 +897,21 @@ type ContractBase = Omit<
               uniques: readonly [];
               indexes: readonly [
                 {
-                  readonly name: 'Post_authorId_idx_e47547ed';
-                  readonly prefix: 'Post_authorId_idx';
-                  readonly columns: readonly ['authorId'];
+                  readonly name: 'post_author_id_idx_f3862461';
+                  readonly prefix: 'post_author_id_idx';
+                  readonly columns: readonly ['author_id'];
                   readonly unique: false;
                 },
                 {
-                  readonly name: 'Post_dynastyId_idx_9dec3930';
-                  readonly prefix: 'Post_dynastyId_idx';
-                  readonly columns: readonly ['dynastyId'];
+                  readonly name: 'post_dynasty_id_idx_4e891888';
+                  readonly prefix: 'post_dynasty_id_idx';
+                  readonly columns: readonly ['dynasty_id'];
                   readonly unique: false;
                 },
                 {
-                  readonly name: 'Post_formId_idx_3c13a9fa';
-                  readonly prefix: 'Post_formId_idx';
-                  readonly columns: readonly ['formId'];
+                  readonly name: 'post_form_id_idx_fd1b617b';
+                  readonly prefix: 'post_form_id_idx';
+                  readonly columns: readonly ['form_id'];
                   readonly unique: false;
                 },
               ];
@@ -919,42 +919,42 @@ type ContractBase = Omit<
                 {
                   readonly source: {
                     readonly namespaceId: 'unbound' & NamespaceId;
-                    readonly tableName: 'Post';
-                    readonly columns: readonly ['authorId'];
+                    readonly tableName: 'post';
+                    readonly columns: readonly ['author_id'];
                   };
                   readonly target: {
                     readonly namespaceId: 'unbound' & NamespaceId;
-                    readonly tableName: 'Author';
+                    readonly tableName: 'author';
                     readonly columns: readonly ['id'];
                   };
                 },
                 {
                   readonly source: {
                     readonly namespaceId: 'unbound' & NamespaceId;
-                    readonly tableName: 'Post';
-                    readonly columns: readonly ['dynastyId'];
+                    readonly tableName: 'post';
+                    readonly columns: readonly ['dynasty_id'];
                   };
                   readonly target: {
                     readonly namespaceId: 'unbound' & NamespaceId;
-                    readonly tableName: 'Dynasty';
+                    readonly tableName: 'dynasty';
                     readonly columns: readonly ['id'];
                   };
                 },
                 {
                   readonly source: {
                     readonly namespaceId: 'unbound' & NamespaceId;
-                    readonly tableName: 'Post';
-                    readonly columns: readonly ['formId'];
+                    readonly tableName: 'post';
+                    readonly columns: readonly ['form_id'];
                   };
                   readonly target: {
                     readonly namespaceId: 'unbound' & NamespaceId;
-                    readonly tableName: 'Form';
+                    readonly tableName: 'form';
                     readonly columns: readonly ['id'];
                   };
                 },
               ];
             };
-            readonly User: {
+            readonly user: {
               columns: {
                 readonly adm: {
                   readonly dataType: 'sqlite/boolean';
@@ -966,7 +966,7 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
-                readonly createdAt: {
+                readonly created_at: {
                   readonly dataType: 'sqlite/datetime';
                   readonly codecId: 'sqlite/datetime@1';
                   readonly nullable: false;
@@ -1011,9 +1011,9 @@ type ContractBase = Omit<
               indexes: readonly [];
               foreignKeys: readonly [];
             };
-            readonly UserFavorite: {
+            readonly user_favorite: {
               columns: {
-                readonly createdAt: {
+                readonly created_at: {
                   readonly dataType: 'sqlite/datetime';
                   readonly codecId: 'sqlite/datetime@1';
                   readonly nullable: false;
@@ -1030,13 +1030,13 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
-                readonly postId: {
+                readonly post_id: {
                   readonly dataType: 'sqlite/integer';
                   readonly codecId: 'sqlite/integer@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
-                readonly userId: {
+                readonly user_id: {
                   readonly dataType: 'sqlite/integer';
                   readonly codecId: 'sqlite/integer@1';
                   readonly nullable: false;
@@ -1047,15 +1047,15 @@ type ContractBase = Omit<
               uniques: readonly [];
               indexes: readonly [
                 {
-                  readonly name: 'UserFavorite_postId_idx_a7a72715';
-                  readonly prefix: 'UserFavorite_postId_idx';
-                  readonly columns: readonly ['postId'];
+                  readonly name: 'user_favorite_post_id_idx_865a6df2';
+                  readonly prefix: 'user_favorite_post_id_idx';
+                  readonly columns: readonly ['post_id'];
                   readonly unique: false;
                 },
                 {
-                  readonly name: 'UserFavorite_userId_idx_a489d58a';
-                  readonly prefix: 'UserFavorite_userId_idx';
-                  readonly columns: readonly ['userId'];
+                  readonly name: 'user_favorite_user_id_idx_6c952402';
+                  readonly prefix: 'user_favorite_user_id_idx';
+                  readonly columns: readonly ['user_id'];
                   readonly unique: false;
                 },
               ];
@@ -1063,24 +1063,24 @@ type ContractBase = Omit<
                 {
                   readonly source: {
                     readonly namespaceId: 'unbound' & NamespaceId;
-                    readonly tableName: 'UserFavorite';
-                    readonly columns: readonly ['postId'];
+                    readonly tableName: 'user_favorite';
+                    readonly columns: readonly ['post_id'];
                   };
                   readonly target: {
                     readonly namespaceId: 'unbound' & NamespaceId;
-                    readonly tableName: 'Post';
+                    readonly tableName: 'post';
                     readonly columns: readonly ['id'];
                   };
                 },
                 {
                   readonly source: {
                     readonly namespaceId: 'unbound' & NamespaceId;
-                    readonly tableName: 'UserFavorite';
-                    readonly columns: readonly ['userId'];
+                    readonly tableName: 'user_favorite';
+                    readonly columns: readonly ['user_id'];
                   };
                   readonly target: {
                     readonly namespaceId: 'unbound' & NamespaceId;
-                    readonly tableName: 'User';
+                    readonly tableName: 'user';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -1097,22 +1097,22 @@ type ContractBase = Omit<
   readonly target: 'sqlite';
   readonly targetFamily: 'sql';
   readonly roots: {
-    readonly Author: { readonly namespace: 'unbound' & NamespaceId; readonly model: 'Author' };
-    readonly Configuration: {
+    readonly author: { readonly namespace: 'unbound' & NamespaceId; readonly model: 'Author' };
+    readonly configuration: {
       readonly namespace: 'unbound' & NamespaceId;
       readonly model: 'Configuration';
     };
-    readonly Content: { readonly namespace: 'unbound' & NamespaceId; readonly model: 'Content' };
-    readonly Correction: {
+    readonly content: { readonly namespace: 'unbound' & NamespaceId; readonly model: 'Content' };
+    readonly correction: {
       readonly namespace: 'unbound' & NamespaceId;
       readonly model: 'Correction';
     };
-    readonly Dict: { readonly namespace: 'unbound' & NamespaceId; readonly model: 'Dict' };
-    readonly Dynasty: { readonly namespace: 'unbound' & NamespaceId; readonly model: 'Dynasty' };
-    readonly Form: { readonly namespace: 'unbound' & NamespaceId; readonly model: 'Form' };
-    readonly Post: { readonly namespace: 'unbound' & NamespaceId; readonly model: 'Post' };
-    readonly User: { readonly namespace: 'unbound' & NamespaceId; readonly model: 'User' };
-    readonly UserFavorite: {
+    readonly dict: { readonly namespace: 'unbound' & NamespaceId; readonly model: 'Dict' };
+    readonly dynasty: { readonly namespace: 'unbound' & NamespaceId; readonly model: 'Dynasty' };
+    readonly form: { readonly namespace: 'unbound' & NamespaceId; readonly model: 'Form' };
+    readonly post: { readonly namespace: 'unbound' & NamespaceId; readonly model: 'Post' };
+    readonly user: { readonly namespace: 'unbound' & NamespaceId; readonly model: 'User' };
+    readonly user_favorite: {
       readonly namespace: 'unbound' & NamespaceId;
       readonly model: 'UserFavorite';
     };
@@ -1194,19 +1194,19 @@ type ContractBase = Omit<
               };
             };
             readonly storage: {
-              readonly table: 'Author';
+              readonly table: 'author';
               readonly namespaceId: 'unbound';
               readonly fields: {
                 readonly birth: { readonly column: 'birth' };
                 readonly courtesy: { readonly column: 'courtesy' };
-                readonly createdAt: { readonly column: 'createdAt' };
+                readonly createdAt: { readonly column: 'created_at' };
                 readonly death: { readonly column: 'death' };
-                readonly dynastyId: { readonly column: 'dynastyId' };
+                readonly dynastyId: { readonly column: 'dynasty_id' };
                 readonly fullname: { readonly column: 'fullname' };
                 readonly id: { readonly column: 'id' };
                 readonly profiles: { readonly column: 'profiles' };
                 readonly pseudonym: { readonly column: 'pseudonym' };
-                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly updatedAt: { readonly column: 'updated_at' };
                 readonly visited: { readonly column: 'visited' };
               };
             };
@@ -1236,7 +1236,7 @@ type ContractBase = Omit<
             };
             readonly relations: Record<string, never>;
             readonly storage: {
-              readonly table: 'Configuration';
+              readonly table: 'configuration';
               readonly namespaceId: 'unbound';
               readonly fields: {
                 readonly desc: { readonly column: 'desc' };
@@ -1277,12 +1277,12 @@ type ContractBase = Omit<
               };
             };
             readonly storage: {
-              readonly table: 'Content';
+              readonly table: 'content';
               readonly namespaceId: 'unbound';
               readonly fields: {
                 readonly content: { readonly column: 'content' };
                 readonly id: { readonly column: 'id' };
-                readonly postId: { readonly column: 'postId' };
+                readonly postId: { readonly column: 'post_id' };
               };
             };
           };
@@ -1348,17 +1348,17 @@ type ContractBase = Omit<
               };
             };
             readonly storage: {
-              readonly table: 'Correction';
+              readonly table: 'correction';
               readonly namespaceId: 'unbound';
               readonly fields: {
                 readonly content: { readonly column: 'content' };
-                readonly createdAt: { readonly column: 'createdAt' };
+                readonly createdAt: { readonly column: 'created_at' };
                 readonly id: { readonly column: 'id' };
-                readonly postId: { readonly column: 'postId' };
+                readonly postId: { readonly column: 'post_id' };
                 readonly processed: { readonly column: 'processed' };
-                readonly processedAt: { readonly column: 'processedAt' };
+                readonly processedAt: { readonly column: 'processed_at' };
                 readonly type: { readonly column: 'type' };
-                readonly userId: { readonly column: 'userId' };
+                readonly userId: { readonly column: 'user_id' };
               };
             };
           };
@@ -1419,15 +1419,15 @@ type ContractBase = Omit<
               };
             };
             readonly storage: {
-              readonly table: 'Dict';
+              readonly table: 'dict';
               readonly namespaceId: 'unbound';
               readonly fields: {
                 readonly enabled: { readonly column: 'enabled' };
                 readonly id: { readonly column: 'id' };
                 readonly key: { readonly column: 'key' };
                 readonly label: { readonly column: 'label' };
-                readonly orderNumber: { readonly column: 'orderNumber' };
-                readonly parentId: { readonly column: 'parentId' };
+                readonly orderNumber: { readonly column: 'order_number' };
+                readonly parentId: { readonly column: 'parent_id' };
                 readonly value: { readonly column: 'value' };
               };
             };
@@ -1468,7 +1468,7 @@ type ContractBase = Omit<
               };
             };
             readonly storage: {
-              readonly table: 'Dynasty';
+              readonly table: 'dynasty';
               readonly namespaceId: 'unbound';
               readonly fields: {
                 readonly id: { readonly column: 'id' };
@@ -1505,7 +1505,7 @@ type ContractBase = Omit<
               };
             };
             readonly storage: {
-              readonly table: 'Form';
+              readonly table: 'form';
               readonly namespaceId: 'unbound';
               readonly fields: {
                 readonly id: { readonly column: 'id' };
@@ -1625,17 +1625,17 @@ type ContractBase = Omit<
               };
             };
             readonly storage: {
-              readonly table: 'Post';
+              readonly table: 'post';
               readonly namespaceId: 'unbound';
               readonly fields: {
-                readonly authorId: { readonly column: 'authorId' };
-                readonly createdAt: { readonly column: 'createdAt' };
-                readonly dynastyId: { readonly column: 'dynastyId' };
-                readonly formId: { readonly column: 'formId' };
+                readonly authorId: { readonly column: 'author_id' };
+                readonly createdAt: { readonly column: 'created_at' };
+                readonly dynastyId: { readonly column: 'dynasty_id' };
+                readonly formId: { readonly column: 'form_id' };
                 readonly id: { readonly column: 'id' };
                 readonly tags: { readonly column: 'tags' };
                 readonly title: { readonly column: 'title' };
-                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly updatedAt: { readonly column: 'updated_at' };
                 readonly visited: { readonly column: 'visited' };
               };
             };
@@ -1692,11 +1692,11 @@ type ContractBase = Omit<
               };
             };
             readonly storage: {
-              readonly table: 'User';
+              readonly table: 'user';
               readonly namespaceId: 'unbound';
               readonly fields: {
                 readonly adm: { readonly column: 'adm' };
-                readonly createdAt: { readonly column: 'createdAt' };
+                readonly createdAt: { readonly column: 'created_at' };
                 readonly frozen: { readonly column: 'frozen' };
                 readonly fullname: { readonly column: 'fullname' };
                 readonly hash: { readonly column: 'hash' };
@@ -1750,13 +1750,13 @@ type ContractBase = Omit<
               };
             };
             readonly storage: {
-              readonly table: 'UserFavorite';
+              readonly table: 'user_favorite';
               readonly namespaceId: 'unbound';
               readonly fields: {
-                readonly createdAt: { readonly column: 'createdAt' };
+                readonly createdAt: { readonly column: 'created_at' };
                 readonly id: { readonly column: 'id' };
-                readonly postId: { readonly column: 'postId' };
-                readonly userId: { readonly column: 'userId' };
+                readonly postId: { readonly column: 'post_id' };
+                readonly userId: { readonly column: 'user_id' };
               };
             };
           };
