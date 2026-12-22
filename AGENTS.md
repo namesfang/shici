@@ -14,7 +14,7 @@
 - `pnpm check`（`svelte-kit sync` + `svelte-check`）、`pnpm check:watch`
 - `pnpm lint`（Prettier 检查 + ESLint）、`pnpm format`
 - `pnpm test:unit`（Vitest）、`pnpm test:e2e`（Playwright）、`pnpm test`
-- `pnpm contract:emit`（修改 `src/prisma/contract.prisma` 后必须执行，重新生成 `contract.json` 与 `contract.d.ts`）
+- `pnpm contract:emit`（修改 `src/lib/server/prisma/contract.prisma` 后必须执行，重新生成 `contract.json` 与 `contract.d.ts`）
 
 ## 编码约定
 
@@ -22,8 +22,8 @@
 - Prettier：Tab 缩进、单引号、无尾逗号、`printWidth: 100`；改动后保持 `pnpm lint` 通过。
 - TypeScript strict；通过 `#lib` 别名引用 `src/lib`。
 - 单元测试分两个 Vitest project：`client`（Playwright Chromium，匹配 `src/**/*.svelte.{spec,test}.{js,ts}`）与 `server`（Node，匹配其余 `src/**/*.{spec,test}.{js,ts}`）；每个测试至少要有一个断言。E2E 文件匹配 `**/*.e2e.{ts,js}`，Playwright 会自动 `build && preview`。
-- 数据库统一通过 `src/prisma/db.ts` 导出的 `db` 访问，连接串来自 `.env` 的 `DATABASE_URL`。
-- `src/prisma/contract.json`、`src/prisma/contract.d.ts` 为生成文件，不要手改，需提交到 git。
+- 数据库统一通过 `src/lib/server/prisma/db.ts` 导出的 `db` 访问（`$lib/server/*` / `#lib/server/*` 仅服务端可导入，SvelteKit 会阻止客户端代码引用），连接串来自 `.env` 的 `DATABASE_URL`。
+- `src/lib/server/prisma/contract.json`、`src/lib/server/prisma/contract.d.ts` 为生成文件，不要手改，需提交到 git。
 - `.env` 已被 git 忽略，仅提交 `.env.example`。
 
 ## Svelte / SvelteKit 文档（Svelte MCP）

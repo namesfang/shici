@@ -4,7 +4,7 @@ import { definePrismaConfig } from 'prisma/config';
 
 export default definePrismaConfig({
   orm: ormConfig({
-    contract: "./src/prisma/contract.prisma",
+    contract: "./src/lib/server/prisma/contract.prisma",
     db: {
       connection: process.env['DATABASE_URL']!,
     },

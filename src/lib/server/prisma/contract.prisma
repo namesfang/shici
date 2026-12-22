@@ -1,0 +1,154 @@
+// use prisma-8
+
+capabilities {
+  +sqlite3_38
+  +sqliteDriver
+}
+
+// 朝代
+model Dynasty {
+  id      Int      @id @default(autoincrement())
+  name    String
+  authors Author[]
+  posts   Post[]
+}
+
+// 诗人
+model Author {
+  id        Int       @id @default(autoincrement())
+  // 朝代
+  dynastyId Int       @default(0)
+  // 全名
+  fullname  String    @default("")
+  // 字
+  courtesy  String    @default("")
+  // 号
+  pseudonym String    @default("")
+  // 生辰
+  birth     String    @default("")
+  // 
+  death     String    @default("")
+  // 访问量
+  visited   Int       @default(0)
+  // 简介
+  profiles  String
+  // 创建时间
+  createdAt DateTime  @default(now())
+  // 更新时间
+  updatedAt DateTime? @default(now())
+  // 关联的诗词
+  posts     Post[]
+  dynasty   Dynasty   @relation(fields: [dynastyId], references: [id])
+}
+
+// 诗词类型 七绝
+model Form {
+  id      Int    @id @default(autoincrement())
+  name    String
+  visited Int    @default(0)
+  posts   Post[]
+}
+
+// 诗词主表
+model Post {
+  id        Int       @id @default(autoincrement())
+  dynastyId Int
+  authorId  Int
+  // 类型 五绝 七绝
+  formId    Int
+  title     String
+  tags      String    @default("")
+  // 查询次数
+  visited   Int       @default(0)
+  // 创建时间
+  createdAt DateTime  @default(now())
+  // 更新时间
+  updatedAt DateTime? @default(now())
+
+  contents    Content[]
+  corrections Correction[]
+  favorites   UserFavorite[]
+
+  author  Author  @relation(fields: [authorId], references: [id])
+  form    Form    @relation(fields: [formId], references: [id])
+  dynasty Dynasty @relation(fields: [dynastyId], references: [id])
+}
+
+// 诗词内容
+model Content {
+  id      Int    @id @default(autoincrement())
+  postId  Int
+  content String
+  post    Post   @relation(fields: [postId], references: [id])
+}
+
+// 用户
+model User {
+  id        Int      @id @default(autoincrement())
+  //
+  fullname  String
+  // 密码
+  hash      String
+  // 是否是管理员
+  adm       Boolean  @default(false)
+  // 是否冻结
+  frozen    Boolean  @default(false)
+  // 创建时间
+  createdAt DateTime @default(now())
+
+  favorites   UserFavorite[]
+  corrections Correction[]
+}
+
+// 收藏夹
+model UserFavorite {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  postId    Int
+  // 收藏时间
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
+  post      Post     @relation(fields: [postId], references: [id])
+}
+
+// 纠错信息
+model Correction {
+  id          Int       @id @default(autoincrement())
+  postId      Int
+  userId      Int?
+  // 纠错类型 1 诗人简介 2 诗词内容
+  type        Int
+  // 纠错信息
+  content     String
+  // 是否处理
+  processed   Boolean   @default(false)
+  // 处理时间
+  processedAt DateTime?
+  // 创建时间
+  createdAt   DateTime  @default(now())
+
+  post Post  @relation(fields: [postId], references: [id])
+  user User? @relation(fields: [userId], references: [id])
+}
+
+// 字典
+model Dict {
+  id          Int     @id @default(autoincrement())
+  parentId    Int?
+  key         String
+  label       String
+  value       String
+  orderNumber Int     @default(99)
+  enabled     Boolean @default(true)
+
+  parent     Dict?  @relation("parent", fields: [parentId], references: [id])
+  attributes Dict[] @relation("parent")
+}
+
+model Configuration {
+  id    Int    @id @default(autoincrement())
+  key   String
+  label String
+  value String
+  desc  String @default("")
+}

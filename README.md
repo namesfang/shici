@@ -52,13 +52,14 @@ src/
 │   └── +page.svelte            # 首页
 ├── lib/
 │   ├── assets/                 # 静态资源（favicon）
+│   ├── server/
+│   │   └── prisma/             # Prisma 8 数据层（仅服务端可导入）
+│   │       ├── contract.prisma # 数据契约（10 个模型）
+│   │       ├── contract.json   # 生成的契约（需提交）
+│   │       ├── contract.d.ts   # 生成的类型（需提交）
+│   │       └── db.ts           # 数据库客户端
 │   ├── vitest-examples/        # Vitest 示例组件与测试
 │   └── index.ts                # #lib 别名入口
-├── prisma/
-│   ├── contract.prisma         # 数据契约（User / Post 模型）
-│   ├── contract.json           # 生成的契约（需提交）
-│   ├── contract.d.ts           # 生成的类型（需提交）
-│   └── db.ts                   # 数据库客户端
 ├── app.html
 └── app.d.ts
 prisma.config.ts                # Prisma CLI 配置
@@ -69,13 +70,13 @@ pnpm-workspace.yaml             # workspace / skills 配置
 
 ## 数据库（Prisma 8 + SQLite）
 
-数据契约位于 `src/prisma/contract.prisma`，当前定义了 `User` 与 `Post` 两个模型；连接串由 `.env` 中的 `DATABASE_URL` 指定（SQLite 文件路径，默认 `./dev.db`）。
+数据契约位于 `src/lib/server/prisma/contract.prisma`，当前定义了 10 个模型（`Dynasty`、`Author`、`Form`、`Post`、`Content`、`User`、`UserFavorite`、`Correction`、`Dict`、`Configuration`）；连接串由 `.env` 中的 `DATABASE_URL` 指定（SQLite 文件路径，默认 `./dev.db`）。
 
 修改数据的流程：
 
-1. 编辑 `src/prisma/contract.prisma`
-2. 运行 `pnpm contract:emit` 重新生成 `src/prisma/contract.json` 和 `src/prisma/contract.d.ts`（两个生成文件需提交到 git）
-3. 在代码中通过 `src/prisma/db.ts` 导出的 `db` 查询，IDE 会自动补全类型
+1. 编辑 `src/lib/server/prisma/contract.prisma`
+2. 运行 `pnpm contract:emit` 重新生成 `src/lib/server/prisma/contract.json` 和 `src/lib/server/prisma/contract.d.ts`（两个生成文件需提交到 git）
+3. 在代码中通过 `src/lib/server/prisma/db.ts` 导出的 `db` 查询，IDE 会自动补全类型
 
 更多命令与说明见 `prisma-8.md`。
 
