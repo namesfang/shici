@@ -2,7 +2,10 @@
 	"extends": "$app/tsconfig",
 	"compilerOptions": {
 		"strict": true,
-		"types": ["$app/types", "node"]
+		"types": ["$app/types", "node"],
+		"module": "preserve",
+		"moduleResolution": "bundler",
+		"resolveJsonModule": true
 	},
 	"include": [
 		"src",

@@ -1,3 +1,11 @@
 engineStrict: true
 allowBuilds:
   esbuild: true
+permissions:
+  '@prisma/orm-sqlite':
+    skills: true
+  prisma:
+    skills: true
+skills:
+  dirs:
+    - .agents/skills
