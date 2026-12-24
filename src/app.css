@@ -1,0 +1,459 @@
+/* ============================================================
+   中华诗词网 · 宣纸水墨设计系统
+   亮色：宣纸 / 浓墨 / 朱砂印红
+   暗色：松烟墨 / 素纸字 / 朱砂余温
+   ============================================================ */
+
+:root,
+[data-theme='light'] {
+	color-scheme: light;
+
+	--paper: #f6f1e7;
+	--paper-deep: #eee6d6;
+	--paper-raised: #fbf8f1;
+	--paper-glass: rgba(251, 248, 241, 0.88);
+
+	--ink: #24201b;
+	--ink-soft: #5b5348;
+	--ink-faint: #8b8072;
+	--ink-inverse: #fbf8f1;
+
+	--line: #ded4c2;
+	--line-soft: #eae1d1;
+
+	--cinnabar: #a8342a;
+	--cinnabar-deep: #8b2720;
+	--cinnabar-wash: #f3e3de;
+	--cinnabar-glow: rgba(168, 52, 42, 0.12);
+
+	--jade: #4a6b5d;
+	--jade-wash: #e5eee8;
+
+	--shadow-sm: 0 2px 10px rgba(58, 44, 28, 0.05);
+	--shadow-md: 0 10px 34px rgba(58, 44, 28, 0.09);
+	--shadow-header: 0 1px 0 var(--line), 0 8px 24px rgba(58, 44, 28, 0.04);
+
+	--grain-opacity: 0.32;
+	--font-serif:
+		'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', 'Times New Roman',
+		serif;
+	--font-sans:
+		-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue',
+		sans-serif;
+
+	--container: 1160px;
+	--radius: 4px;
+	--radius-lg: 8px;
+	--header-h: 68px;
+}
+
+[data-theme='dark'] {
+	color-scheme: dark;
+
+	--paper: #171614;
+	--paper-deep: #201e1a;
+	--paper-raised: #211f1b;
+	--paper-glass: rgba(33, 31, 27, 0.9);
+
+	--ink: #e9e1d3;
+	--ink-soft: #b7ac9b;
+	--ink-faint: #9b9080;
+	--ink-inverse: #171614;
+
+	--line: #37322b;
+	--line-soft: #2c2822;
+
+	--cinnabar: #d96659;
+	--cinnabar-deep: #e47d70;
+	--cinnabar-wash: #362421;
+	--cinnabar-glow: rgba(217, 102, 89, 0.16);
+
+	--jade: #86ad9b;
+	--jade-wash: #222d28;
+
+	--shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.22);
+	--shadow-md: 0 14px 40px rgba(0, 0, 0, 0.36);
+	--shadow-header: 0 1px 0 var(--line), 0 8px 24px rgba(0, 0, 0, 0.24);
+
+	--grain-opacity: 0.12;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	scroll-behavior: smooth;
+	-webkit-text-size-adjust: 100%;
+}
+
+body {
+	margin: 0;
+	min-height: 100vh;
+	background-color: var(--paper);
+	background-image:
+		radial-gradient(circle at 12% 8%, var(--cinnabar-glow), transparent 38%),
+		radial-gradient(circle at 88% 92%, var(--jade-wash), transparent 42%),
+		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
+	background-repeat: no-repeat;
+	color: var(--ink);
+	font-family: var(--font-serif);
+	font-size: 16px;
+	line-height: 1.75;
+	transition:
+		background-color 0.28s ease,
+		color 0.28s ease;
+}
+
+::selection {
+	background: var(--cinnabar-wash);
+	color: var(--cinnabar-deep);
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+figure,
+blockquote {
+	margin: 0;
+}
+
+ul,
+ol {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+a {
+	color: inherit;
+	text-decoration: none;
+}
+
+button,
+input,
+select {
+	font: inherit;
+	color: inherit;
+}
+
+button {
+	cursor: pointer;
+	border: 0;
+	background: none;
+}
+
+img {
+	max-width: 100%;
+	display: block;
+}
+
+.container {
+	width: min(100% - 48px, var(--container));
+	margin-inline: auto;
+}
+
+.site-main {
+	min-height: calc(100vh - var(--header-h) - 220px);
+	padding-bottom: 72px;
+}
+
+/* ---------- 通用排版 ---------- */
+.eyebrow {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	font-family: var(--font-sans);
+	font-size: 12px;
+	letter-spacing: 0.22em;
+	color: var(--cinnabar);
+	text-transform: uppercase;
+}
+
+.eyebrow::before {
+	content: '';
+	width: 22px;
+	height: 1px;
+	background: currentColor;
+}
+
+.section-title {
+	font-size: clamp(1.35rem, 2.4vw, 1.75rem);
+	font-weight: 600;
+	letter-spacing: 0.06em;
+	line-height: 1.4;
+}
+
+.section-head {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 16px;
+	margin-bottom: 22px;
+	padding-bottom: 12px;
+	border-bottom: 1px solid var(--line);
+}
+
+.section-head a {
+	font-family: var(--font-sans);
+	font-size: 13px;
+	color: var(--ink-faint);
+	transition: color 0.2s;
+}
+
+.section-head a:hover {
+	color: var(--cinnabar);
+}
+
+.muted {
+	color: var(--ink-soft);
+}
+
+.faint {
+	color: var(--ink-faint);
+}
+
+.hl {
+	color: var(--cinnabar);
+	font-style: normal;
+}
+
+/* ---------- 按钮与输入 ---------- */
+.btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	padding: 10px 22px;
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	background: var(--paper-raised);
+	color: var(--ink);
+	font-family: var(--font-sans);
+	font-size: 14px;
+	letter-spacing: 0.06em;
+	transition:
+		border-color 0.2s,
+		background 0.2s,
+		color 0.2s,
+		transform 0.15s;
+}
+
+.btn:hover {
+	border-color: var(--cinnabar);
+	color: var(--cinnabar);
+}
+
+.btn:active {
+	transform: translateY(1px);
+}
+
+.btn-primary {
+	background: var(--cinnabar);
+	border-color: var(--cinnabar);
+	color: var(--ink-inverse);
+}
+
+.btn-primary:hover {
+	background: var(--cinnabar-deep);
+	border-color: var(--cinnabar-deep);
+	color: var(--ink-inverse);
+}
+
+.btn-ghost {
+	background: transparent;
+	border-color: transparent;
+	color: var(--ink-soft);
+}
+
+.btn-ghost:hover {
+	background: var(--cinnabar-wash);
+}
+
+.field {
+	width: 100%;
+	padding: 11px 14px;
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	background: var(--paper-raised);
+	color: var(--ink);
+	font-family: var(--font-sans);
+	font-size: 15px;
+	transition:
+		border-color 0.2s,
+		box-shadow 0.2s;
+}
+
+.field::placeholder {
+	color: var(--ink-faint);
+}
+
+.field:focus {
+	outline: none;
+	border-color: var(--cinnabar);
+	box-shadow: 0 0 0 3px var(--cinnabar-glow);
+}
+
+/* ---------- 卡片 ---------- */
+.paper-card {
+	background: var(--paper-raised);
+	border: 1px solid var(--line-soft);
+	border-radius: var(--radius-lg);
+	box-shadow: var(--shadow-sm);
+	transition:
+		border-color 0.22s,
+		box-shadow 0.22s,
+		transform 0.22s;
+}
+
+.paper-card:hover {
+	border-color: var(--line);
+	box-shadow: var(--shadow-md);
+}
+
+/* ---------- 朱砂印章 ---------- */
+.seal {
+	display: inline-grid;
+	place-items: center;
+	width: 34px;
+	height: 34px;
+	border: 1.5px solid var(--cinnabar);
+	border-radius: 3px;
+	color: var(--cinnabar);
+	font-size: 18px;
+	font-weight: 700;
+	line-height: 1;
+	letter-spacing: 0;
+	transform: rotate(-4deg);
+	user-select: none;
+	flex: none;
+}
+
+.seal-sm {
+	width: 26px;
+	height: 26px;
+	font-size: 14px;
+}
+
+.seal-solid {
+	background: var(--cinnabar);
+	color: var(--ink-inverse);
+}
+
+/* ---------- 分隔装饰 ---------- */
+.ink-rule {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	color: var(--ink-faint);
+}
+
+.ink-rule::before,
+.ink-rule::after {
+	content: '';
+	flex: 1;
+	height: 1px;
+	background: linear-gradient(90deg, transparent, var(--line), transparent);
+}
+
+/* ---------- 分页 ---------- */
+.pagination {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-top: 36px;
+	font-family: var(--font-sans);
+	font-size: 13px;
+}
+
+.pagination a,
+.pagination span {
+	min-width: 36px;
+	height: 36px;
+	padding: 0 10px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	color: var(--ink-soft);
+	transition: all 0.18s;
+}
+
+.pagination a:hover {
+	border-color: var(--cinnabar);
+	color: var(--cinnabar);
+}
+
+.pagination .current {
+	background: var(--cinnabar);
+	border-color: var(--cinnabar);
+	color: var(--ink-inverse);
+}
+
+.pagination .ellipsis {
+	border-color: transparent;
+}
+
+/* ---------- 空状态 ---------- */
+.empty-state {
+	padding: 72px 24px;
+	text-align: center;
+	color: var(--ink-faint);
+}
+
+.empty-state .seal {
+	margin: 0 auto 20px;
+}
+
+.empty-state h3 {
+	font-size: 1.25rem;
+	color: var(--ink-soft);
+	margin-bottom: 8px;
+}
+
+.empty-state p {
+	font-family: var(--font-sans);
+	font-size: 14px;
+}
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 900px) {
+	.container {
+		width: min(100% - 32px, var(--container));
+	}
+
+	.site-main {
+		padding-bottom: 48px;
+	}
+}
+
+@media (max-width: 600px) {
+	body {
+		font-size: 15px;
+	}
+
+	.container {
+		width: min(100% - 24px, var(--container));
+	}
+
+	.section-head {
+		margin-bottom: 16px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		transition-duration: 0.01ms !important;
+		animation-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
+	}
+}

@@ -1,9 +1,29 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<meta name="text-scale" content="scale" />
+		<meta name="theme-color" content="#f6f1e7" />
+		<meta
+			name="description"
+			content="中华诗词网 · 收录上至先秦下至当代诗词，宣纸墨韵，静心读诗。"
+		/>
+		<script>
+			(function () {
+				try {
+					var saved = localStorage.getItem('shici-theme');
+					var theme =
+						saved === 'dark' || saved === 'light'
+							? saved
+							: window.matchMedia('(prefers-color-scheme: dark)').matches
+								? 'dark'
+								: 'light';
+					document.documentElement.dataset.theme = theme;
+				} catch (e) {
+					document.documentElement.dataset.theme = 'light';
+				}
+			})();
+		</script>
 		%sveltekit.head%
 	</head>
 	<body data-sveltekit-preload-data="hover">

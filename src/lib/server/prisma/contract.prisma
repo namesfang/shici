@@ -11,6 +11,7 @@ model Dynasty {
   authors Author[]
   posts   Post[]
 
+  @@index([name])
   @@map("dynasty")
 }
 
@@ -36,11 +37,14 @@ model Author {
   // 创建时间
   createdAt DateTime  @default(now()) @map("created_at")
   // 更新时间
-  updatedAt DateTime? @default(now()) @map("updated_at")
+  updatedAt DateTime? @default(now()) @onUpdate(now()) @map("updated_at")
   // 关联的诗词
   posts     Post[]
   dynasty   Dynasty   @relation(fields: [dynastyId], references: [id])
 
+  @@index([dynastyId, fullname])
+  @@index([fullname])
+  @@index([visited])
   @@map("author")
 }
 
@@ -51,6 +55,7 @@ model Form {
   visited Int    @default(0)
   posts   Post[]
 
+  @@index([visited])
   @@map("form")
 }
 
@@ -68,47 +73,162 @@ model Post {
   // 创建时间
   createdAt   DateTime       @default(now()) @map("created_at")
   // 更新时间
-  updatedAt   DateTime?      @default(now()) @map("updated_at")
+  updatedAt   DateTime?      @default(now()) @onUpdate(now()) @map("updated_at")
 
   contents    Content[]
   corrections Correction[]
   favorites   UserFavorite[]
+  postTags    PostTag[]
+  quotes      Quote[]
 
   author      Author         @relation(fields: [authorId], references: [id])
   form        Form           @relation(fields: [formId], references: [id])
   dynasty     Dynasty        @relation(fields: [dynastyId], references: [id])
 
+  @@index([dynastyId, title])
+  @@index([authorId, title])
+  @@index([dynastyId, visited])
+  @@index([formId, visited])
+  @@index([visited])
   @@map("post")
 }
 
 // 诗词内容
 model Content {
-  id      Int    @id @default(autoincrement())
-  postId  Int    @map("post_id")
-  content String
-  post    Post   @relation(fields: [postId], references: [id])
+  id          Int     @id @default(autoincrement())
+  postId      Int     @map("post_id")
+  content     String
+  post        Post    @relation(fields: [postId], references: [id])
+  quoteStarts Quote[] @relation("QuoteStart")
+  quoteEnds   Quote[] @relation("QuoteEnd")
 
+  // 覆盖按 post_id 取全部诗句并按 id 顺序排列，避免额外排序
+  @@index([postId, id])
   @@map("content")
+}
+
+// 名句拾遗：只存引用范围，文本仍来自 content
+model Quote {
+  id        Int      @id @default(autoincrement())
+  postId    Int      @map("post_id")
+  startId   Int      @map("start_id") // 起始句
+  endId     Int      @map("end_id") // 结束句（名句常是连续 2 句）
+  remark    String? // 可选：编者短评/出处说明
+  weight    Int      @default(0) // 排序权重，越大越靠前
+  status    Int      @default(1) // 1 上架 0 下架
+  createdAt DateTime @default(now()) @map("created_at")
+
+  post  Post    @relation(fields: [postId], references: [id])
+  start Content @relation("QuoteStart", fields: [startId], references: [id])
+  end   Content @relation("QuoteEnd", fields: [endId], references: [id])
+
+  @@index([status, weight])
+  @@map("quote")
+}
+
+// 标签（新站按主题/意象浏览，替代 post.tags 逗号字符串）
+model Tag {
+  id       Int       @id @default(autoincrement())
+  name     String
+  slug     String
+  createdAt DateTime  @default(now()) @map("created_at")
+  postTags PostTag[]
+
+  @@unique([name])
+  @@unique([slug])
+  @@map("tag")
+}
+
+// 诗词-标签关联
+model PostTag {
+  id     Int  @id @default(autoincrement())
+  postId Int  @map("post_id")
+  tagId  Int  @map("tag_id")
+
+  post   Post @relation(fields: [postId], references: [id])
+  tag    Tag  @relation(fields: [tagId], references: [id])
+
+  @@unique([postId, tagId])
+  @@index([tagId, postId])
+  @@map("post_tag")
+}
+
+// 用户分组（管理员组由 configuration 中的 admin_group_id 指定）
+model UserGroup {
+  id        Int      @id @default(autoincrement())
+  name      String
+  code      String   @default("")
+  remark    String   @default("")
+  createdAt DateTime @default(now()) @map("created_at")
+  users     User[]
+
+  @@unique([name])
+  @@map("user_group")
 }
 
 // 用户
 model User {
   id          Int            @id @default(autoincrement())
   //
-  fullname    String
-  // 密码
-  hash        String
-  // 是否是管理员
-  adm         Boolean        @default(false)
-  // 是否冻结
-  frozen      Boolean        @default(false)
+  name        String
+  // 昵称
+  nick        String         @default("")
+  // 邮箱（选填，用于密码找回与注册通知）
+  email       String         @default("")
+  // 是否禁用
+  disabled    Boolean        @default(false)
+  // 所属分组
+  groupId     Int?           @map("group_id")
   // 创建时间
   createdAt   DateTime       @default(now()) @map("created_at")
 
   favorites   UserFavorite[]
   corrections Correction[]
+  credential  UserCredential?
+  resetTokens PasswordResetToken[]
+  group       UserGroup?     @relation(fields: [groupId], references: [id])
 
+  @@index([name])
+  @@index([email])
+  @@index([groupId])
   @@map("user")
+}
+
+// 用户凭据
+model UserCredential {
+  id     Int    @id @default(autoincrement())
+  userId Int    @unique @map("user_id")
+  // 密码哈希
+  hash   String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_credential")
+}
+
+// 密码重置令牌：一次性重置链接与 6 位验证码共用，库中只存哈希
+model PasswordResetToken {
+  id        Int       @id @default(autoincrement())
+  userId    Int       @map("user_id")
+  // 重置链接令牌的 SHA-256（hex）
+  tokenHash String    @unique @map("token_hash")
+  // 6 位验证码的 SHA-256（hex）
+  codeHash  String    @map("code_hash")
+  // 过期时间
+  expiresAt DateTime  @map("expires_at")
+  // 是否已使用/作废，一次性凭据
+  used      Boolean   @default(false)
+  // 验证码错误次数，超过上限后作废
+  attempts  Int       @default(0)
+  // 创建时间
+  createdAt DateTime  @default(now()) @map("created_at")
+  // 使用时间
+  usedAt    DateTime? @map("used_at")
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, used])
+  @@index([codeHash])
+  @@map("password_reset_token")
 }
 
 // 收藏夹
@@ -121,6 +241,8 @@ model UserFavorite {
   user      User     @relation(fields: [userId], references: [id])
   post      Post     @relation(fields: [postId], references: [id])
 
+  @@unique([userId, postId])
+  @@index([postId, userId])
   @@map("user_favorite")
 }
 
@@ -143,31 +265,57 @@ model Correction {
   post        Post      @relation(fields: [postId], references: [id])
   user        User?     @relation(fields: [userId], references: [id])
 
+  @@index([processed, createdAt])
+  @@index([postId, processed])
   @@map("correction")
 }
 
 // 字典
 model Dict {
-  id          Int     @id @default(autoincrement())
-  parentId    Int?    @map("parent_id")
-  key         String
-  label       String
-  value       String
-  orderNumber Int     @default(99) @map("order_number")
-  enabled     Boolean @default(true)
+  id           Int     @id @default(autoincrement())
+  parentId     Int?    @map("parent_id")
+  key          String
+  label        String
+  value        String
+  // 备用值
+  value2       String  @default("")
+  orderNumber  Int     @default(99) @map("order_number")
+  // 涉密，不下发到前端
+  isClassified Boolean @default(false) @map("is_classified")
+  // 是否禁用
+  disabled     Boolean @default(false)
 
-  parent      Dict?   @relation("parent", fields: [parentId], references: [id])
-  attributes  Dict[]  @relation("parent")
+  parent       Dict?   @relation("parent", fields: [parentId], references: [id])
+  attributes   Dict[]  @relation("parent")
 
+  @@index([key, orderNumber])
+  @@index([parentId, orderNumber])
   @@map("dict")
 }
 
+// 系统配置
 model Configuration {
-  id    Int    @id @default(autoincrement())
-  key   String
-  label String
-  value String
-  desc  String @default("")
+  id           Int             @id @default(autoincrement())
+  // 父级，用于组织上下级
+  parentId     Int?            @map("parent_id")
+  key          String          @unique
+  label        String
+  value        String
+  // 备用值
+  value2       String          @default("")
+  // 前端展示元数据（JSON）
+  param        String          @default("")
+  // 涉密，不下发到前端
+  isClassified Boolean         @default(false) @map("is_classified")
+  orderNumber  Int             @default(99) @map("order_number")
+  // 是否禁用
+  disabled     Boolean         @default(false)
+  desc         String          @default("")
 
+  parent       Configuration?  @relation("ConfigurationTree", fields: [parentId], references: [id])
+  children     Configuration[] @relation("ConfigurationTree")
+
+  @@index([parentId, orderNumber])
+  @@index([disabled, orderNumber])
   @@map("configuration")
 }

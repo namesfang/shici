@@ -1,0 +1,3018 @@
+[
+  {
+    "id": "table.author",
+    "label": "Create table author",
+    "summary": "Creates table author with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "author"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"author\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "author"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"author\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"author\"",
+        "sql": "CREATE TABLE \"author\" (\n  \"birth\" TEXT NOT NULL DEFAULT '',\n  \"courtesy\" TEXT NOT NULL DEFAULT '',\n  \"created_at\" TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),\n  \"death\" TEXT NOT NULL DEFAULT '',\n  \"dynasty_id\" INTEGER NOT NULL DEFAULT 0,\n  \"fullname\" TEXT NOT NULL DEFAULT '',\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"profiles\" TEXT NOT NULL,\n  \"pseudonym\" TEXT NOT NULL DEFAULT '',\n  \"updated_at\" TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),\n  \"visited\" INTEGER NOT NULL DEFAULT 0,\n  FOREIGN KEY (\"dynasty_id\") REFERENCES \"dynasty\" (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"author\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "author"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"author\""
+        }
+      },
+      {
+        "description": "verify table \"author\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('author')) = 11 AND (SELECT COUNT(*) FROM pragma_table_info('author') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('birth', 'text', 1, 0), ('courtesy', 'text', 1, 0), ('created_at', 'text', 1, 0), ('death', 'text', 1, 0), ('dynasty_id', 'integer', 1, 0), ('fullname', 'text', 1, 0), ('id', 'integer', 0, 1), ('profiles', 'text', 1, 0), ('pseudonym', 'text', 1, 0), ('updated_at', 'text', 0, 0), ('visited', 'integer', 1, 0))) = 11"
+      }
+    ]
+  },
+  {
+    "id": "table.configuration",
+    "label": "Create table configuration",
+    "summary": "Creates table configuration with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "configuration"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"configuration\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "configuration"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"configuration\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"configuration\"",
+        "sql": "CREATE TABLE \"configuration\" (\n  \"desc\" TEXT NOT NULL DEFAULT '',\n  \"disabled\" INTEGER NOT NULL DEFAULT 0,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"is_classified\" INTEGER NOT NULL DEFAULT 0,\n  \"key\" TEXT NOT NULL,\n  \"label\" TEXT NOT NULL,\n  \"order_number\" INTEGER NOT NULL DEFAULT 99,\n  \"param\" TEXT NOT NULL DEFAULT '',\n  \"parent_id\" INTEGER,\n  \"value\" TEXT NOT NULL,\n  \"value2\" TEXT NOT NULL DEFAULT '',\n  UNIQUE (\"key\"),\n  FOREIGN KEY (\"parent_id\") REFERENCES \"configuration\" (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"configuration\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "configuration"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"configuration\""
+        }
+      },
+      {
+        "description": "verify table \"configuration\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('configuration')) = 11 AND (SELECT COUNT(*) FROM pragma_table_info('configuration') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('desc', 'text', 1, 0), ('disabled', 'integer', 1, 0), ('id', 'integer', 0, 1), ('is_classified', 'integer', 1, 0), ('key', 'text', 1, 0), ('label', 'text', 1, 0), ('order_number', 'integer', 1, 0), ('param', 'text', 1, 0), ('parent_id', 'integer', 0, 0), ('value', 'text', 1, 0), ('value2', 'text', 1, 0))) = 11"
+      }
+    ]
+  },
+  {
+    "id": "table.content",
+    "label": "Create table content",
+    "summary": "Creates table content with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "content"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"content\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "content"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"content\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"content\"",
+        "sql": "CREATE TABLE \"content\" (\n  \"content\" TEXT NOT NULL,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"post_id\" INTEGER NOT NULL,\n  FOREIGN KEY (\"post_id\") REFERENCES \"post\" (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"content\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "content"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"content\""
+        }
+      },
+      {
+        "description": "verify table \"content\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('content')) = 3 AND (SELECT COUNT(*) FROM pragma_table_info('content') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('content', 'text', 1, 0), ('id', 'integer', 0, 1), ('post_id', 'integer', 1, 0))) = 3"
+      }
+    ]
+  },
+  {
+    "id": "table.correction",
+    "label": "Create table correction",
+    "summary": "Creates table correction with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "correction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"correction\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "correction"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"correction\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"correction\"",
+        "sql": "CREATE TABLE \"correction\" (\n  \"content\" TEXT NOT NULL,\n  \"created_at\" TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"post_id\" INTEGER NOT NULL,\n  \"processed\" INTEGER NOT NULL DEFAULT 0,\n  \"processed_at\" TEXT,\n  \"type\" INTEGER NOT NULL,\n  \"user_id\" INTEGER,\n  FOREIGN KEY (\"post_id\") REFERENCES \"post\" (\"id\"),\n  FOREIGN KEY (\"user_id\") REFERENCES \"user\" (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"correction\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "correction"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"correction\""
+        }
+      },
+      {
+        "description": "verify table \"correction\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('correction')) = 8 AND (SELECT COUNT(*) FROM pragma_table_info('correction') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('content', 'text', 1, 0), ('created_at', 'text', 1, 0), ('id', 'integer', 0, 1), ('post_id', 'integer', 1, 0), ('processed', 'integer', 1, 0), ('processed_at', 'text', 0, 0), ('type', 'integer', 1, 0), ('user_id', 'integer', 0, 0))) = 8"
+      }
+    ]
+  },
+  {
+    "id": "table.dict",
+    "label": "Create table dict",
+    "summary": "Creates table dict with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "dict"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"dict\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "dict"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"dict\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"dict\"",
+        "sql": "CREATE TABLE \"dict\" (\n  \"disabled\" INTEGER NOT NULL DEFAULT 0,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"is_classified\" INTEGER NOT NULL DEFAULT 0,\n  \"key\" TEXT NOT NULL,\n  \"label\" TEXT NOT NULL,\n  \"order_number\" INTEGER NOT NULL DEFAULT 99,\n  \"parent_id\" INTEGER,\n  \"value\" TEXT NOT NULL,\n  \"value2\" TEXT NOT NULL DEFAULT '',\n  FOREIGN KEY (\"parent_id\") REFERENCES \"dict\" (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"dict\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "dict"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"dict\""
+        }
+      },
+      {
+        "description": "verify table \"dict\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('dict')) = 9 AND (SELECT COUNT(*) FROM pragma_table_info('dict') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('disabled', 'integer', 1, 0), ('id', 'integer', 0, 1), ('is_classified', 'integer', 1, 0), ('key', 'text', 1, 0), ('label', 'text', 1, 0), ('order_number', 'integer', 1, 0), ('parent_id', 'integer', 0, 0), ('value', 'text', 1, 0), ('value2', 'text', 1, 0))) = 9"
+      }
+    ]
+  },
+  {
+    "id": "table.dynasty",
+    "label": "Create table dynasty",
+    "summary": "Creates table dynasty with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "dynasty"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"dynasty\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "dynasty"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"dynasty\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"dynasty\"",
+        "sql": "CREATE TABLE \"dynasty\" (\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"name\" TEXT NOT NULL\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"dynasty\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "dynasty"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"dynasty\""
+        }
+      },
+      {
+        "description": "verify table \"dynasty\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('dynasty')) = 2 AND (SELECT COUNT(*) FROM pragma_table_info('dynasty') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('id', 'integer', 0, 1), ('name', 'text', 1, 0))) = 2"
+      }
+    ]
+  },
+  {
+    "id": "table.form",
+    "label": "Create table form",
+    "summary": "Creates table form with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "form"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"form\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "form"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"form\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"form\"",
+        "sql": "CREATE TABLE \"form\" (\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"name\" TEXT NOT NULL,\n  \"visited\" INTEGER NOT NULL DEFAULT 0\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"form\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "form"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"form\""
+        }
+      },
+      {
+        "description": "verify table \"form\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('form')) = 3 AND (SELECT COUNT(*) FROM pragma_table_info('form') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('id', 'integer', 0, 1), ('name', 'text', 1, 0), ('visited', 'integer', 1, 0))) = 3"
+      }
+    ]
+  },
+  {
+    "id": "table.password_reset_token",
+    "label": "Create table password_reset_token",
+    "summary": "Creates table password_reset_token with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "password_reset_token"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"password_reset_token\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "password_reset_token"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"password_reset_token\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"password_reset_token\"",
+        "sql": "CREATE TABLE \"password_reset_token\" (\n  \"attempts\" INTEGER NOT NULL DEFAULT 0,\n  \"code_hash\" TEXT NOT NULL,\n  \"created_at\" TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),\n  \"expires_at\" TEXT NOT NULL,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"token_hash\" TEXT NOT NULL,\n  \"used\" INTEGER NOT NULL DEFAULT 0,\n  \"used_at\" TEXT,\n  \"user_id\" INTEGER NOT NULL,\n  UNIQUE (\"token_hash\"),\n  FOREIGN KEY (\"user_id\") REFERENCES \"user\" (\"id\") ON DELETE CASCADE\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"password_reset_token\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "password_reset_token"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"password_reset_token\""
+        }
+      },
+      {
+        "description": "verify table \"password_reset_token\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('password_reset_token')) = 9 AND (SELECT COUNT(*) FROM pragma_table_info('password_reset_token') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('attempts', 'integer', 1, 0), ('code_hash', 'text', 1, 0), ('created_at', 'text', 1, 0), ('expires_at', 'text', 1, 0), ('id', 'integer', 0, 1), ('token_hash', 'text', 1, 0), ('used', 'integer', 1, 0), ('used_at', 'text', 0, 0), ('user_id', 'integer', 1, 0))) = 9"
+      }
+    ]
+  },
+  {
+    "id": "table.post",
+    "label": "Create table post",
+    "summary": "Creates table post with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "post"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"post\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "post"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"post\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"post\"",
+        "sql": "CREATE TABLE \"post\" (\n  \"author_id\" INTEGER NOT NULL,\n  \"created_at\" TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),\n  \"dynasty_id\" INTEGER NOT NULL,\n  \"form_id\" INTEGER NOT NULL,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"tags\" TEXT NOT NULL DEFAULT '',\n  \"title\" TEXT NOT NULL,\n  \"updated_at\" TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),\n  \"visited\" INTEGER NOT NULL DEFAULT 0,\n  FOREIGN KEY (\"author_id\") REFERENCES \"author\" (\"id\"),\n  FOREIGN KEY (\"dynasty_id\") REFERENCES \"dynasty\" (\"id\"),\n  FOREIGN KEY (\"form_id\") REFERENCES \"form\" (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"post\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "post"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"post\""
+        }
+      },
+      {
+        "description": "verify table \"post\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('post')) = 9 AND (SELECT COUNT(*) FROM pragma_table_info('post') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('author_id', 'integer', 1, 0), ('created_at', 'text', 1, 0), ('dynasty_id', 'integer', 1, 0), ('form_id', 'integer', 1, 0), ('id', 'integer', 0, 1), ('tags', 'text', 1, 0), ('title', 'text', 1, 0), ('updated_at', 'text', 0, 0), ('visited', 'integer', 1, 0))) = 9"
+      }
+    ]
+  },
+  {
+    "id": "table.post_tag",
+    "label": "Create table post_tag",
+    "summary": "Creates table post_tag with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "post_tag"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"post_tag\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "post_tag"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"post_tag\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"post_tag\"",
+        "sql": "CREATE TABLE \"post_tag\" (\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"post_id\" INTEGER NOT NULL,\n  \"tag_id\" INTEGER NOT NULL,\n  UNIQUE (\"post_id\", \"tag_id\"),\n  FOREIGN KEY (\"post_id\") REFERENCES \"post\" (\"id\"),\n  FOREIGN KEY (\"tag_id\") REFERENCES \"tag\" (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"post_tag\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "post_tag"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"post_tag\""
+        }
+      },
+      {
+        "description": "verify table \"post_tag\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('post_tag')) = 3 AND (SELECT COUNT(*) FROM pragma_table_info('post_tag') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('id', 'integer', 0, 1), ('post_id', 'integer', 1, 0), ('tag_id', 'integer', 1, 0))) = 3"
+      }
+    ]
+  },
+  {
+    "id": "table.quote",
+    "label": "Create table quote",
+    "summary": "Creates table quote with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "quote"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"quote\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "quote"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"quote\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"quote\"",
+        "sql": "CREATE TABLE \"quote\" (\n  \"created_at\" TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),\n  \"end_id\" INTEGER NOT NULL,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"post_id\" INTEGER NOT NULL,\n  \"remark\" TEXT,\n  \"start_id\" INTEGER NOT NULL,\n  \"status\" INTEGER NOT NULL DEFAULT 1,\n  \"weight\" INTEGER NOT NULL DEFAULT 0,\n  FOREIGN KEY (\"end_id\") REFERENCES \"content\" (\"id\"),\n  FOREIGN KEY (\"post_id\") REFERENCES \"post\" (\"id\"),\n  FOREIGN KEY (\"start_id\") REFERENCES \"content\" (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"quote\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "quote"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"quote\""
+        }
+      },
+      {
+        "description": "verify table \"quote\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('quote')) = 8 AND (SELECT COUNT(*) FROM pragma_table_info('quote') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('created_at', 'text', 1, 0), ('end_id', 'integer', 1, 0), ('id', 'integer', 0, 1), ('post_id', 'integer', 1, 0), ('remark', 'text', 0, 0), ('start_id', 'integer', 1, 0), ('status', 'integer', 1, 0), ('weight', 'integer', 1, 0))) = 8"
+      }
+    ]
+  },
+  {
+    "id": "table.tag",
+    "label": "Create table tag",
+    "summary": "Creates table tag with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "tag"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"tag\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "tag"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"tag\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"tag\"",
+        "sql": "CREATE TABLE \"tag\" (\n  \"created_at\" TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"name\" TEXT NOT NULL,\n  \"slug\" TEXT NOT NULL,\n  UNIQUE (\"name\"),\n  UNIQUE (\"slug\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"tag\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "tag"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"tag\""
+        }
+      },
+      {
+        "description": "verify table \"tag\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('tag')) = 4 AND (SELECT COUNT(*) FROM pragma_table_info('tag') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('created_at', 'text', 1, 0), ('id', 'integer', 0, 1), ('name', 'text', 1, 0), ('slug', 'text', 1, 0))) = 4"
+      }
+    ]
+  },
+  {
+    "id": "table.user",
+    "label": "Create table user",
+    "summary": "Creates table user with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "user"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"user\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "user"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"user\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"user\"",
+        "sql": "CREATE TABLE \"user\" (\n  \"created_at\" TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),\n  \"disabled\" INTEGER NOT NULL DEFAULT 0,\n  \"email\" TEXT NOT NULL DEFAULT '',\n  \"group_id\" INTEGER,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"name\" TEXT NOT NULL,\n  \"nick\" TEXT NOT NULL DEFAULT '',\n  FOREIGN KEY (\"group_id\") REFERENCES \"user_group\" (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"user\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "user"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"user\""
+        }
+      },
+      {
+        "description": "verify table \"user\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('user')) = 7 AND (SELECT COUNT(*) FROM pragma_table_info('user') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('created_at', 'text', 1, 0), ('disabled', 'integer', 1, 0), ('email', 'text', 1, 0), ('group_id', 'integer', 0, 0), ('id', 'integer', 0, 1), ('name', 'text', 1, 0), ('nick', 'text', 1, 0))) = 7"
+      }
+    ]
+  },
+  {
+    "id": "table.user_credential",
+    "label": "Create table user_credential",
+    "summary": "Creates table user_credential with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "user_credential"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"user_credential\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "user_credential"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"user_credential\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"user_credential\"",
+        "sql": "CREATE TABLE \"user_credential\" (\n  \"hash\" TEXT NOT NULL,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"user_id\" INTEGER NOT NULL,\n  UNIQUE (\"user_id\"),\n  FOREIGN KEY (\"user_id\") REFERENCES \"user\" (\"id\") ON DELETE CASCADE\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"user_credential\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "user_credential"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"user_credential\""
+        }
+      },
+      {
+        "description": "verify table \"user_credential\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('user_credential')) = 3 AND (SELECT COUNT(*) FROM pragma_table_info('user_credential') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('hash', 'text', 1, 0), ('id', 'integer', 0, 1), ('user_id', 'integer', 1, 0))) = 3"
+      }
+    ]
+  },
+  {
+    "id": "table.user_favorite",
+    "label": "Create table user_favorite",
+    "summary": "Creates table user_favorite with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "user_favorite"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"user_favorite\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "user_favorite"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"user_favorite\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"user_favorite\"",
+        "sql": "CREATE TABLE \"user_favorite\" (\n  \"created_at\" TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"post_id\" INTEGER NOT NULL,\n  \"user_id\" INTEGER NOT NULL,\n  UNIQUE (\"user_id\", \"post_id\"),\n  FOREIGN KEY (\"post_id\") REFERENCES \"post\" (\"id\"),\n  FOREIGN KEY (\"user_id\") REFERENCES \"user\" (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"user_favorite\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "user_favorite"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"user_favorite\""
+        }
+      },
+      {
+        "description": "verify table \"user_favorite\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('user_favorite')) = 4 AND (SELECT COUNT(*) FROM pragma_table_info('user_favorite') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('created_at', 'text', 1, 0), ('id', 'integer', 0, 1), ('post_id', 'integer', 1, 0), ('user_id', 'integer', 1, 0))) = 4"
+      }
+    ]
+  },
+  {
+    "id": "table.user_group",
+    "label": "Create table user_group",
+    "summary": "Creates table user_group with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "user_group"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"user_group\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "user_group"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"user_group\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"user_group\"",
+        "sql": "CREATE TABLE \"user_group\" (\n  \"code\" TEXT NOT NULL DEFAULT '',\n  \"created_at\" TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"name\" TEXT NOT NULL,\n  \"remark\" TEXT NOT NULL DEFAULT '',\n  UNIQUE (\"name\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"user_group\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "user_group"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"user_group\""
+        }
+      },
+      {
+        "description": "verify table \"user_group\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('user_group')) = 5 AND (SELECT COUNT(*) FROM pragma_table_info('user_group') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('code', 'text', 1, 0), ('created_at', 'text', 1, 0), ('id', 'integer', 0, 1), ('name', 'text', 1, 0), ('remark', 'text', 1, 0))) = 5"
+      }
+    ]
+  },
+  {
+    "id": "index.author.author_dynasty_id_fullname_idx_41214161",
+    "label": "Create index author_dynasty_id_fullname_idx_41214161 on author",
+    "summary": "Creates index author_dynasty_id_fullname_idx_41214161 on author",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "author_dynasty_id_fullname_idx_41214161",
+        "table": "author"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"author_dynasty_id_fullname_idx_41214161\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "author_dynasty_id_fullname_idx_41214161"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"author_dynasty_id_fullname_idx_41214161\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"author_dynasty_id_fullname_idx_41214161\"",
+        "sql": "CREATE INDEX \"author_dynasty_id_fullname_idx_41214161\" ON \"author\" (\"dynasty_id\", \"fullname\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"author_dynasty_id_fullname_idx_41214161\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "author_dynasty_id_fullname_idx_41214161"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"author_dynasty_id_fullname_idx_41214161\""
+        }
+      },
+      {
+        "description": "verify index \"author_dynasty_id_fullname_idx_41214161\" on \"author\" covers (dynasty_id, fullname)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('author') WHERE name = 'author_dynasty_id_fullname_idx_41214161' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('author_dynasty_id_fullname_idx_41214161')) = 2 AND (SELECT COUNT(*) FROM pragma_index_info('author_dynasty_id_fullname_idx_41214161') WHERE (seqno, name) IN (VALUES (0, 'dynasty_id'), (1, 'fullname'))) = 2"
+      }
+    ]
+  },
+  {
+    "id": "index.author.author_dynasty_id_idx_4e891888",
+    "label": "Create index author_dynasty_id_idx_4e891888 on author",
+    "summary": "Creates index author_dynasty_id_idx_4e891888 on author",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "author_dynasty_id_idx_4e891888",
+        "table": "author"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"author_dynasty_id_idx_4e891888\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "author_dynasty_id_idx_4e891888"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"author_dynasty_id_idx_4e891888\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"author_dynasty_id_idx_4e891888\"",
+        "sql": "CREATE INDEX \"author_dynasty_id_idx_4e891888\" ON \"author\" (\"dynasty_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"author_dynasty_id_idx_4e891888\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "author_dynasty_id_idx_4e891888"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"author_dynasty_id_idx_4e891888\""
+        }
+      },
+      {
+        "description": "verify index \"author_dynasty_id_idx_4e891888\" on \"author\" covers (dynasty_id)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('author') WHERE name = 'author_dynasty_id_idx_4e891888' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('author_dynasty_id_idx_4e891888')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('author_dynasty_id_idx_4e891888') WHERE (seqno, name) IN (VALUES (0, 'dynasty_id'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.author.author_fullname_idx_8b9238b4",
+    "label": "Create index author_fullname_idx_8b9238b4 on author",
+    "summary": "Creates index author_fullname_idx_8b9238b4 on author",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "author_fullname_idx_8b9238b4",
+        "table": "author"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"author_fullname_idx_8b9238b4\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "author_fullname_idx_8b9238b4"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"author_fullname_idx_8b9238b4\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"author_fullname_idx_8b9238b4\"",
+        "sql": "CREATE INDEX \"author_fullname_idx_8b9238b4\" ON \"author\" (\"fullname\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"author_fullname_idx_8b9238b4\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "author_fullname_idx_8b9238b4"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"author_fullname_idx_8b9238b4\""
+        }
+      },
+      {
+        "description": "verify index \"author_fullname_idx_8b9238b4\" on \"author\" covers (fullname)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('author') WHERE name = 'author_fullname_idx_8b9238b4' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('author_fullname_idx_8b9238b4')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('author_fullname_idx_8b9238b4') WHERE (seqno, name) IN (VALUES (0, 'fullname'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.author.author_visited_idx_8dd6ac19",
+    "label": "Create index author_visited_idx_8dd6ac19 on author",
+    "summary": "Creates index author_visited_idx_8dd6ac19 on author",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "author_visited_idx_8dd6ac19",
+        "table": "author"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"author_visited_idx_8dd6ac19\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "author_visited_idx_8dd6ac19"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"author_visited_idx_8dd6ac19\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"author_visited_idx_8dd6ac19\"",
+        "sql": "CREATE INDEX \"author_visited_idx_8dd6ac19\" ON \"author\" (\"visited\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"author_visited_idx_8dd6ac19\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "author_visited_idx_8dd6ac19"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"author_visited_idx_8dd6ac19\""
+        }
+      },
+      {
+        "description": "verify index \"author_visited_idx_8dd6ac19\" on \"author\" covers (visited)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('author') WHERE name = 'author_visited_idx_8dd6ac19' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('author_visited_idx_8dd6ac19')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('author_visited_idx_8dd6ac19') WHERE (seqno, name) IN (VALUES (0, 'visited'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.configuration.configuration_disabled_order_number_idx_e1085c94",
+    "label": "Create index configuration_disabled_order_number_idx_e1085c94 on configuration",
+    "summary": "Creates index configuration_disabled_order_number_idx_e1085c94 on configuration",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "configuration_disabled_order_number_idx_e1085c94",
+        "table": "configuration"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"configuration_disabled_order_number_idx_e1085c94\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "configuration_disabled_order_number_idx_e1085c94"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"configuration_disabled_order_number_idx_e1085c94\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"configuration_disabled_order_number_idx_e1085c94\"",
+        "sql": "CREATE INDEX \"configuration_disabled_order_number_idx_e1085c94\" ON \"configuration\" (\"disabled\", \"order_number\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"configuration_disabled_order_number_idx_e1085c94\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "configuration_disabled_order_number_idx_e1085c94"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"configuration_disabled_order_number_idx_e1085c94\""
+        }
+      },
+      {
+        "description": "verify index \"configuration_disabled_order_number_idx_e1085c94\" on \"configuration\" covers (disabled, order_number)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('configuration') WHERE name = 'configuration_disabled_order_number_idx_e1085c94' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('configuration_disabled_order_number_idx_e1085c94')) = 2 AND (SELECT COUNT(*) FROM pragma_index_info('configuration_disabled_order_number_idx_e1085c94') WHERE (seqno, name) IN (VALUES (0, 'disabled'), (1, 'order_number'))) = 2"
+      }
+    ]
+  },
+  {
+    "id": "index.configuration.configuration_parent_id_idx_ab33b399",
+    "label": "Create index configuration_parent_id_idx_ab33b399 on configuration",
+    "summary": "Creates index configuration_parent_id_idx_ab33b399 on configuration",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "configuration_parent_id_idx_ab33b399",
+        "table": "configuration"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"configuration_parent_id_idx_ab33b399\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "configuration_parent_id_idx_ab33b399"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"configuration_parent_id_idx_ab33b399\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"configuration_parent_id_idx_ab33b399\"",
+        "sql": "CREATE INDEX \"configuration_parent_id_idx_ab33b399\" ON \"configuration\" (\"parent_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"configuration_parent_id_idx_ab33b399\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "configuration_parent_id_idx_ab33b399"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"configuration_parent_id_idx_ab33b399\""
+        }
+      },
+      {
+        "description": "verify index \"configuration_parent_id_idx_ab33b399\" on \"configuration\" covers (parent_id)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('configuration') WHERE name = 'configuration_parent_id_idx_ab33b399' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('configuration_parent_id_idx_ab33b399')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('configuration_parent_id_idx_ab33b399') WHERE (seqno, name) IN (VALUES (0, 'parent_id'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.configuration.configuration_parent_id_order_number_idx_60c701e2",
+    "label": "Create index configuration_parent_id_order_number_idx_60c701e2 on configuration",
+    "summary": "Creates index configuration_parent_id_order_number_idx_60c701e2 on configuration",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "configuration_parent_id_order_number_idx_60c701e2",
+        "table": "configuration"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"configuration_parent_id_order_number_idx_60c701e2\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "configuration_parent_id_order_number_idx_60c701e2"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"configuration_parent_id_order_number_idx_60c701e2\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"configuration_parent_id_order_number_idx_60c701e2\"",
+        "sql": "CREATE INDEX \"configuration_parent_id_order_number_idx_60c701e2\" ON \"configuration\" (\"parent_id\", \"order_number\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"configuration_parent_id_order_number_idx_60c701e2\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "configuration_parent_id_order_number_idx_60c701e2"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"configuration_parent_id_order_number_idx_60c701e2\""
+        }
+      },
+      {
+        "description": "verify index \"configuration_parent_id_order_number_idx_60c701e2\" on \"configuration\" covers (parent_id, order_number)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('configuration') WHERE name = 'configuration_parent_id_order_number_idx_60c701e2' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('configuration_parent_id_order_number_idx_60c701e2')) = 2 AND (SELECT COUNT(*) FROM pragma_index_info('configuration_parent_id_order_number_idx_60c701e2') WHERE (seqno, name) IN (VALUES (0, 'parent_id'), (1, 'order_number'))) = 2"
+      }
+    ]
+  },
+  {
+    "id": "index.content.content_post_id_id_idx_971e23e8",
+    "label": "Create index content_post_id_id_idx_971e23e8 on content",
+    "summary": "Creates index content_post_id_id_idx_971e23e8 on content",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "content_post_id_id_idx_971e23e8",
+        "table": "content"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"content_post_id_id_idx_971e23e8\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "content_post_id_id_idx_971e23e8"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"content_post_id_id_idx_971e23e8\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"content_post_id_id_idx_971e23e8\"",
+        "sql": "CREATE INDEX \"content_post_id_id_idx_971e23e8\" ON \"content\" (\"post_id\", \"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"content_post_id_id_idx_971e23e8\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "content_post_id_id_idx_971e23e8"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"content_post_id_id_idx_971e23e8\""
+        }
+      },
+      {
+        "description": "verify index \"content_post_id_id_idx_971e23e8\" on \"content\" covers (post_id, id)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('content') WHERE name = 'content_post_id_id_idx_971e23e8' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('content_post_id_id_idx_971e23e8')) = 2 AND (SELECT COUNT(*) FROM pragma_index_info('content_post_id_id_idx_971e23e8') WHERE (seqno, name) IN (VALUES (0, 'post_id'), (1, 'id'))) = 2"
+      }
+    ]
+  },
+  {
+    "id": "index.content.content_post_id_idx_865a6df2",
+    "label": "Create index content_post_id_idx_865a6df2 on content",
+    "summary": "Creates index content_post_id_idx_865a6df2 on content",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "content_post_id_idx_865a6df2",
+        "table": "content"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"content_post_id_idx_865a6df2\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "content_post_id_idx_865a6df2"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"content_post_id_idx_865a6df2\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"content_post_id_idx_865a6df2\"",
+        "sql": "CREATE INDEX \"content_post_id_idx_865a6df2\" ON \"content\" (\"post_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"content_post_id_idx_865a6df2\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "content_post_id_idx_865a6df2"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"content_post_id_idx_865a6df2\""
+        }
+      },
+      {
+        "description": "verify index \"content_post_id_idx_865a6df2\" on \"content\" covers (post_id)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('content') WHERE name = 'content_post_id_idx_865a6df2' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('content_post_id_idx_865a6df2')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('content_post_id_idx_865a6df2') WHERE (seqno, name) IN (VALUES (0, 'post_id'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.correction.correction_post_id_idx_865a6df2",
+    "label": "Create index correction_post_id_idx_865a6df2 on correction",
+    "summary": "Creates index correction_post_id_idx_865a6df2 on correction",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "correction_post_id_idx_865a6df2",
+        "table": "correction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"correction_post_id_idx_865a6df2\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "correction_post_id_idx_865a6df2"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"correction_post_id_idx_865a6df2\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"correction_post_id_idx_865a6df2\"",
+        "sql": "CREATE INDEX \"correction_post_id_idx_865a6df2\" ON \"correction\" (\"post_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"correction_post_id_idx_865a6df2\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "correction_post_id_idx_865a6df2"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"correction_post_id_idx_865a6df2\""
+        }
+      },
+      {
+        "description": "verify index \"correction_post_id_idx_865a6df2\" on \"correction\" covers (post_id)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('correction') WHERE name = 'correction_post_id_idx_865a6df2' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('correction_post_id_idx_865a6df2')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('correction_post_id_idx_865a6df2') WHERE (seqno, name) IN (VALUES (0, 'post_id'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.correction.correction_post_id_processed_idx_d6235108",
+    "label": "Create index correction_post_id_processed_idx_d6235108 on correction",
+    "summary": "Creates index correction_post_id_processed_idx_d6235108 on correction",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "correction_post_id_processed_idx_d6235108",
+        "table": "correction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"correction_post_id_processed_idx_d6235108\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "correction_post_id_processed_idx_d6235108"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"correction_post_id_processed_idx_d6235108\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"correction_post_id_processed_idx_d6235108\"",
+        "sql": "CREATE INDEX \"correction_post_id_processed_idx_d6235108\" ON \"correction\" (\"post_id\", \"processed\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"correction_post_id_processed_idx_d6235108\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "correction_post_id_processed_idx_d6235108"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"correction_post_id_processed_idx_d6235108\""
+        }
+      },
+      {
+        "description": "verify index \"correction_post_id_processed_idx_d6235108\" on \"correction\" covers (post_id, processed)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('correction') WHERE name = 'correction_post_id_processed_idx_d6235108' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('correction_post_id_processed_idx_d6235108')) = 2 AND (SELECT COUNT(*) FROM pragma_index_info('correction_post_id_processed_idx_d6235108') WHERE (seqno, name) IN (VALUES (0, 'post_id'), (1, 'processed'))) = 2"
+      }
+    ]
+  },
+  {
+    "id": "index.correction.correction_processed_created_at_idx_7a1cbbdf",
+    "label": "Create index correction_processed_created_at_idx_7a1cbbdf on correction",
+    "summary": "Creates index correction_processed_created_at_idx_7a1cbbdf on correction",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "correction_processed_created_at_idx_7a1cbbdf",
+        "table": "correction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"correction_processed_created_at_idx_7a1cbbdf\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "correction_processed_created_at_idx_7a1cbbdf"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"correction_processed_created_at_idx_7a1cbbdf\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"correction_processed_created_at_idx_7a1cbbdf\"",
+        "sql": "CREATE INDEX \"correction_processed_created_at_idx_7a1cbbdf\" ON \"correction\" (\"processed\", \"created_at\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"correction_processed_created_at_idx_7a1cbbdf\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "correction_processed_created_at_idx_7a1cbbdf"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"correction_processed_created_at_idx_7a1cbbdf\""
+        }
+      },
+      {
+        "description": "verify index \"correction_processed_created_at_idx_7a1cbbdf\" on \"correction\" covers (processed, created_at)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('correction') WHERE name = 'correction_processed_created_at_idx_7a1cbbdf' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('correction_processed_created_at_idx_7a1cbbdf')) = 2 AND (SELECT COUNT(*) FROM pragma_index_info('correction_processed_created_at_idx_7a1cbbdf') WHERE (seqno, name) IN (VALUES (0, 'processed'), (1, 'created_at'))) = 2"
+      }
+    ]
+  },
+  {
+    "id": "index.correction.correction_user_id_idx_6c952402",
+    "label": "Create index correction_user_id_idx_6c952402 on correction",
+    "summary": "Creates index correction_user_id_idx_6c952402 on correction",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "correction_user_id_idx_6c952402",
+        "table": "correction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"correction_user_id_idx_6c952402\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "correction_user_id_idx_6c952402"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"correction_user_id_idx_6c952402\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"correction_user_id_idx_6c952402\"",
+        "sql": "CREATE INDEX \"correction_user_id_idx_6c952402\" ON \"correction\" (\"user_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"correction_user_id_idx_6c952402\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "correction_user_id_idx_6c952402"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"correction_user_id_idx_6c952402\""
+        }
+      },
+      {
+        "description": "verify index \"correction_user_id_idx_6c952402\" on \"correction\" covers (user_id)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('correction') WHERE name = 'correction_user_id_idx_6c952402' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('correction_user_id_idx_6c952402')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('correction_user_id_idx_6c952402') WHERE (seqno, name) IN (VALUES (0, 'user_id'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.dict.dict_key_order_number_idx_123dd742",
+    "label": "Create index dict_key_order_number_idx_123dd742 on dict",
+    "summary": "Creates index dict_key_order_number_idx_123dd742 on dict",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "dict_key_order_number_idx_123dd742",
+        "table": "dict"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"dict_key_order_number_idx_123dd742\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "dict_key_order_number_idx_123dd742"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"dict_key_order_number_idx_123dd742\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"dict_key_order_number_idx_123dd742\"",
+        "sql": "CREATE INDEX \"dict_key_order_number_idx_123dd742\" ON \"dict\" (\"key\", \"order_number\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"dict_key_order_number_idx_123dd742\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "dict_key_order_number_idx_123dd742"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"dict_key_order_number_idx_123dd742\""
+        }
+      },
+      {
+        "description": "verify index \"dict_key_order_number_idx_123dd742\" on \"dict\" covers (key, order_number)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('dict') WHERE name = 'dict_key_order_number_idx_123dd742' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('dict_key_order_number_idx_123dd742')) = 2 AND (SELECT COUNT(*) FROM pragma_index_info('dict_key_order_number_idx_123dd742') WHERE (seqno, name) IN (VALUES (0, 'key'), (1, 'order_number'))) = 2"
+      }
+    ]
+  },
+  {
+    "id": "index.dict.dict_parent_id_idx_ab33b399",
+    "label": "Create index dict_parent_id_idx_ab33b399 on dict",
+    "summary": "Creates index dict_parent_id_idx_ab33b399 on dict",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "dict_parent_id_idx_ab33b399",
+        "table": "dict"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"dict_parent_id_idx_ab33b399\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "dict_parent_id_idx_ab33b399"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"dict_parent_id_idx_ab33b399\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"dict_parent_id_idx_ab33b399\"",
+        "sql": "CREATE INDEX \"dict_parent_id_idx_ab33b399\" ON \"dict\" (\"parent_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"dict_parent_id_idx_ab33b399\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "dict_parent_id_idx_ab33b399"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"dict_parent_id_idx_ab33b399\""
+        }
+      },
+      {
+        "description": "verify index \"dict_parent_id_idx_ab33b399\" on \"dict\" covers (parent_id)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('dict') WHERE name = 'dict_parent_id_idx_ab33b399' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('dict_parent_id_idx_ab33b399')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('dict_parent_id_idx_ab33b399') WHERE (seqno, name) IN (VALUES (0, 'parent_id'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.dict.dict_parent_id_order_number_idx_60c701e2",
+    "label": "Create index dict_parent_id_order_number_idx_60c701e2 on dict",
+    "summary": "Creates index dict_parent_id_order_number_idx_60c701e2 on dict",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "dict_parent_id_order_number_idx_60c701e2",
+        "table": "dict"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"dict_parent_id_order_number_idx_60c701e2\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "dict_parent_id_order_number_idx_60c701e2"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"dict_parent_id_order_number_idx_60c701e2\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"dict_parent_id_order_number_idx_60c701e2\"",
+        "sql": "CREATE INDEX \"dict_parent_id_order_number_idx_60c701e2\" ON \"dict\" (\"parent_id\", \"order_number\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"dict_parent_id_order_number_idx_60c701e2\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "dict_parent_id_order_number_idx_60c701e2"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"dict_parent_id_order_number_idx_60c701e2\""
+        }
+      },
+      {
+        "description": "verify index \"dict_parent_id_order_number_idx_60c701e2\" on \"dict\" covers (parent_id, order_number)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('dict') WHERE name = 'dict_parent_id_order_number_idx_60c701e2' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('dict_parent_id_order_number_idx_60c701e2')) = 2 AND (SELECT COUNT(*) FROM pragma_index_info('dict_parent_id_order_number_idx_60c701e2') WHERE (seqno, name) IN (VALUES (0, 'parent_id'), (1, 'order_number'))) = 2"
+      }
+    ]
+  },
+  {
+    "id": "index.dynasty.dynasty_name_idx_ce87e6ba",
+    "label": "Create index dynasty_name_idx_ce87e6ba on dynasty",
+    "summary": "Creates index dynasty_name_idx_ce87e6ba on dynasty",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "dynasty_name_idx_ce87e6ba",
+        "table": "dynasty"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"dynasty_name_idx_ce87e6ba\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "dynasty_name_idx_ce87e6ba"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"dynasty_name_idx_ce87e6ba\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"dynasty_name_idx_ce87e6ba\"",
+        "sql": "CREATE INDEX \"dynasty_name_idx_ce87e6ba\" ON \"dynasty\" (\"name\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"dynasty_name_idx_ce87e6ba\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "dynasty_name_idx_ce87e6ba"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"dynasty_name_idx_ce87e6ba\""
+        }
+      },
+      {
+        "description": "verify index \"dynasty_name_idx_ce87e6ba\" on \"dynasty\" covers (name)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('dynasty') WHERE name = 'dynasty_name_idx_ce87e6ba' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('dynasty_name_idx_ce87e6ba')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('dynasty_name_idx_ce87e6ba') WHERE (seqno, name) IN (VALUES (0, 'name'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.form.form_visited_idx_8dd6ac19",
+    "label": "Create index form_visited_idx_8dd6ac19 on form",
+    "summary": "Creates index form_visited_idx_8dd6ac19 on form",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "form_visited_idx_8dd6ac19",
+        "table": "form"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"form_visited_idx_8dd6ac19\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "form_visited_idx_8dd6ac19"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"form_visited_idx_8dd6ac19\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"form_visited_idx_8dd6ac19\"",
+        "sql": "CREATE INDEX \"form_visited_idx_8dd6ac19\" ON \"form\" (\"visited\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"form_visited_idx_8dd6ac19\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "form_visited_idx_8dd6ac19"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"form_visited_idx_8dd6ac19\""
+        }
+      },
+      {
+        "description": "verify index \"form_visited_idx_8dd6ac19\" on \"form\" covers (visited)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('form') WHERE name = 'form_visited_idx_8dd6ac19' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('form_visited_idx_8dd6ac19')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('form_visited_idx_8dd6ac19') WHERE (seqno, name) IN (VALUES (0, 'visited'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.password_reset_token.password_reset_token_code_hash_idx_5f625c53",
+    "label": "Create index password_reset_token_code_hash_idx_5f625c53 on password_reset_token",
+    "summary": "Creates index password_reset_token_code_hash_idx_5f625c53 on password_reset_token",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "password_reset_token_code_hash_idx_5f625c53",
+        "table": "password_reset_token"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"password_reset_token_code_hash_idx_5f625c53\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "password_reset_token_code_hash_idx_5f625c53"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"password_reset_token_code_hash_idx_5f625c53\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"password_reset_token_code_hash_idx_5f625c53\"",
+        "sql": "CREATE INDEX \"password_reset_token_code_hash_idx_5f625c53\" ON \"password_reset_token\" (\"code_hash\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"password_reset_token_code_hash_idx_5f625c53\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "password_reset_token_code_hash_idx_5f625c53"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"password_reset_token_code_hash_idx_5f625c53\""
+        }
+      },
+      {
+        "description": "verify index \"password_reset_token_code_hash_idx_5f625c53\" on \"password_reset_token\" covers (code_hash)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('password_reset_token') WHERE name = 'password_reset_token_code_hash_idx_5f625c53' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('password_reset_token_code_hash_idx_5f625c53')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('password_reset_token_code_hash_idx_5f625c53') WHERE (seqno, name) IN (VALUES (0, 'code_hash'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.password_reset_token.password_reset_token_user_id_idx_6c952402",
+    "label": "Create index password_reset_token_user_id_idx_6c952402 on password_reset_token",
+    "summary": "Creates index password_reset_token_user_id_idx_6c952402 on password_reset_token",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "password_reset_token_user_id_idx_6c952402",
+        "table": "password_reset_token"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"password_reset_token_user_id_idx_6c952402\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "password_reset_token_user_id_idx_6c952402"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"password_reset_token_user_id_idx_6c952402\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"password_reset_token_user_id_idx_6c952402\"",
+        "sql": "CREATE INDEX \"password_reset_token_user_id_idx_6c952402\" ON \"password_reset_token\" (\"user_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"password_reset_token_user_id_idx_6c952402\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "password_reset_token_user_id_idx_6c952402"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"password_reset_token_user_id_idx_6c952402\""
+        }
+      },
+      {
+        "description": "verify index \"password_reset_token_user_id_idx_6c952402\" on \"password_reset_token\" covers (user_id)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('password_reset_token') WHERE name = 'password_reset_token_user_id_idx_6c952402' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('password_reset_token_user_id_idx_6c952402')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('password_reset_token_user_id_idx_6c952402') WHERE (seqno, name) IN (VALUES (0, 'user_id'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.password_reset_token.password_reset_token_user_id_used_idx_25868b72",
+    "label": "Create index password_reset_token_user_id_used_idx_25868b72 on password_reset_token",
+    "summary": "Creates index password_reset_token_user_id_used_idx_25868b72 on password_reset_token",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "password_reset_token_user_id_used_idx_25868b72",
+        "table": "password_reset_token"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"password_reset_token_user_id_used_idx_25868b72\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "password_reset_token_user_id_used_idx_25868b72"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"password_reset_token_user_id_used_idx_25868b72\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"password_reset_token_user_id_used_idx_25868b72\"",
+        "sql": "CREATE INDEX \"password_reset_token_user_id_used_idx_25868b72\" ON \"password_reset_token\" (\"user_id\", \"used\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"password_reset_token_user_id_used_idx_25868b72\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "password_reset_token_user_id_used_idx_25868b72"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"password_reset_token_user_id_used_idx_25868b72\""
+        }
+      },
+      {
+        "description": "verify index \"password_reset_token_user_id_used_idx_25868b72\" on \"password_reset_token\" covers (user_id, used)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('password_reset_token') WHERE name = 'password_reset_token_user_id_used_idx_25868b72' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('password_reset_token_user_id_used_idx_25868b72')) = 2 AND (SELECT COUNT(*) FROM pragma_index_info('password_reset_token_user_id_used_idx_25868b72') WHERE (seqno, name) IN (VALUES (0, 'user_id'), (1, 'used'))) = 2"
+      }
+    ]
+  },
+  {
+    "id": "index.post.post_author_id_idx_f3862461",
+    "label": "Create index post_author_id_idx_f3862461 on post",
+    "summary": "Creates index post_author_id_idx_f3862461 on post",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "post_author_id_idx_f3862461",
+        "table": "post"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"post_author_id_idx_f3862461\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "post_author_id_idx_f3862461"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"post_author_id_idx_f3862461\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"post_author_id_idx_f3862461\"",
+        "sql": "CREATE INDEX \"post_author_id_idx_f3862461\" ON \"post\" (\"author_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"post_author_id_idx_f3862461\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "post_author_id_idx_f3862461"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"post_author_id_idx_f3862461\""
+        }
+      },
+      {
+        "description": "verify index \"post_author_id_idx_f3862461\" on \"post\" covers (author_id)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('post') WHERE name = 'post_author_id_idx_f3862461' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('post_author_id_idx_f3862461')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('post_author_id_idx_f3862461') WHERE (seqno, name) IN (VALUES (0, 'author_id'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.post.post_author_id_title_idx_0ae91595",
+    "label": "Create index post_author_id_title_idx_0ae91595 on post",
+    "summary": "Creates index post_author_id_title_idx_0ae91595 on post",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "post_author_id_title_idx_0ae91595",
+        "table": "post"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"post_author_id_title_idx_0ae91595\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "post_author_id_title_idx_0ae91595"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"post_author_id_title_idx_0ae91595\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"post_author_id_title_idx_0ae91595\"",
+        "sql": "CREATE INDEX \"post_author_id_title_idx_0ae91595\" ON \"post\" (\"author_id\", \"title\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"post_author_id_title_idx_0ae91595\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "post_author_id_title_idx_0ae91595"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"post_author_id_title_idx_0ae91595\""
+        }
+      },
+      {
+        "description": "verify index \"post_author_id_title_idx_0ae91595\" on \"post\" covers (author_id, title)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('post') WHERE name = 'post_author_id_title_idx_0ae91595' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('post_author_id_title_idx_0ae91595')) = 2 AND (SELECT COUNT(*) FROM pragma_index_info('post_author_id_title_idx_0ae91595') WHERE (seqno, name) IN (VALUES (0, 'author_id'), (1, 'title'))) = 2"
+      }
+    ]
+  },
+  {
+    "id": "index.post.post_dynasty_id_idx_4e891888",
+    "label": "Create index post_dynasty_id_idx_4e891888 on post",
+    "summary": "Creates index post_dynasty_id_idx_4e891888 on post",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "post_dynasty_id_idx_4e891888",
+        "table": "post"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"post_dynasty_id_idx_4e891888\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "post_dynasty_id_idx_4e891888"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"post_dynasty_id_idx_4e891888\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"post_dynasty_id_idx_4e891888\"",
+        "sql": "CREATE INDEX \"post_dynasty_id_idx_4e891888\" ON \"post\" (\"dynasty_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"post_dynasty_id_idx_4e891888\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "post_dynasty_id_idx_4e891888"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"post_dynasty_id_idx_4e891888\""
+        }
+      },
+      {
+        "description": "verify index \"post_dynasty_id_idx_4e891888\" on \"post\" covers (dynasty_id)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('post') WHERE name = 'post_dynasty_id_idx_4e891888' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('post_dynasty_id_idx_4e891888')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('post_dynasty_id_idx_4e891888') WHERE (seqno, name) IN (VALUES (0, 'dynasty_id'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.post.post_dynasty_id_title_idx_cbdcfa44",
+    "label": "Create index post_dynasty_id_title_idx_cbdcfa44 on post",
+    "summary": "Creates index post_dynasty_id_title_idx_cbdcfa44 on post",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "post_dynasty_id_title_idx_cbdcfa44",
+        "table": "post"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"post_dynasty_id_title_idx_cbdcfa44\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "post_dynasty_id_title_idx_cbdcfa44"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"post_dynasty_id_title_idx_cbdcfa44\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"post_dynasty_id_title_idx_cbdcfa44\"",
+        "sql": "CREATE INDEX \"post_dynasty_id_title_idx_cbdcfa44\" ON \"post\" (\"dynasty_id\", \"title\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"post_dynasty_id_title_idx_cbdcfa44\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "post_dynasty_id_title_idx_cbdcfa44"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"post_dynasty_id_title_idx_cbdcfa44\""
+        }
+      },
+      {
+        "description": "verify index \"post_dynasty_id_title_idx_cbdcfa44\" on \"post\" covers (dynasty_id, title)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('post') WHERE name = 'post_dynasty_id_title_idx_cbdcfa44' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('post_dynasty_id_title_idx_cbdcfa44')) = 2 AND (SELECT COUNT(*) FROM pragma_index_info('post_dynasty_id_title_idx_cbdcfa44') WHERE (seqno, name) IN (VALUES (0, 'dynasty_id'), (1, 'title'))) = 2"
+      }
+    ]
+  },
+  {
+    "id": "index.post.post_dynasty_id_visited_idx_728cd0ba",
+    "label": "Create index post_dynasty_id_visited_idx_728cd0ba on post",
+    "summary": "Creates index post_dynasty_id_visited_idx_728cd0ba on post",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "post_dynasty_id_visited_idx_728cd0ba",
+        "table": "post"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"post_dynasty_id_visited_idx_728cd0ba\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "post_dynasty_id_visited_idx_728cd0ba"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"post_dynasty_id_visited_idx_728cd0ba\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"post_dynasty_id_visited_idx_728cd0ba\"",
+        "sql": "CREATE INDEX \"post_dynasty_id_visited_idx_728cd0ba\" ON \"post\" (\"dynasty_id\", \"visited\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"post_dynasty_id_visited_idx_728cd0ba\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "post_dynasty_id_visited_idx_728cd0ba"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"post_dynasty_id_visited_idx_728cd0ba\""
+        }
+      },
+      {
+        "description": "verify index \"post_dynasty_id_visited_idx_728cd0ba\" on \"post\" covers (dynasty_id, visited)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('post') WHERE name = 'post_dynasty_id_visited_idx_728cd0ba' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('post_dynasty_id_visited_idx_728cd0ba')) = 2 AND (SELECT COUNT(*) FROM pragma_index_info('post_dynasty_id_visited_idx_728cd0ba') WHERE (seqno, name) IN (VALUES (0, 'dynasty_id'), (1, 'visited'))) = 2"
+      }
+    ]
+  },
+  {
+    "id": "index.post.post_form_id_idx_fd1b617b",
+    "label": "Create index post_form_id_idx_fd1b617b on post",
+    "summary": "Creates index post_form_id_idx_fd1b617b on post",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "post_form_id_idx_fd1b617b",
+        "table": "post"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"post_form_id_idx_fd1b617b\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "post_form_id_idx_fd1b617b"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"post_form_id_idx_fd1b617b\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"post_form_id_idx_fd1b617b\"",
+        "sql": "CREATE INDEX \"post_form_id_idx_fd1b617b\" ON \"post\" (\"form_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"post_form_id_idx_fd1b617b\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "post_form_id_idx_fd1b617b"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"post_form_id_idx_fd1b617b\""
+        }
+      },
+      {
+        "description": "verify index \"post_form_id_idx_fd1b617b\" on \"post\" covers (form_id)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('post') WHERE name = 'post_form_id_idx_fd1b617b' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('post_form_id_idx_fd1b617b')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('post_form_id_idx_fd1b617b') WHERE (seqno, name) IN (VALUES (0, 'form_id'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.post.post_form_id_visited_idx_a7acde82",
+    "label": "Create index post_form_id_visited_idx_a7acde82 on post",
+    "summary": "Creates index post_form_id_visited_idx_a7acde82 on post",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "post_form_id_visited_idx_a7acde82",
+        "table": "post"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"post_form_id_visited_idx_a7acde82\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "post_form_id_visited_idx_a7acde82"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"post_form_id_visited_idx_a7acde82\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"post_form_id_visited_idx_a7acde82\"",
+        "sql": "CREATE INDEX \"post_form_id_visited_idx_a7acde82\" ON \"post\" (\"form_id\", \"visited\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"post_form_id_visited_idx_a7acde82\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "post_form_id_visited_idx_a7acde82"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"post_form_id_visited_idx_a7acde82\""
+        }
+      },
+      {
+        "description": "verify index \"post_form_id_visited_idx_a7acde82\" on \"post\" covers (form_id, visited)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('post') WHERE name = 'post_form_id_visited_idx_a7acde82' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('post_form_id_visited_idx_a7acde82')) = 2 AND (SELECT COUNT(*) FROM pragma_index_info('post_form_id_visited_idx_a7acde82') WHERE (seqno, name) IN (VALUES (0, 'form_id'), (1, 'visited'))) = 2"
+      }
+    ]
+  },
+  {
+    "id": "index.post.post_visited_idx_8dd6ac19",
+    "label": "Create index post_visited_idx_8dd6ac19 on post",
+    "summary": "Creates index post_visited_idx_8dd6ac19 on post",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "post_visited_idx_8dd6ac19",
+        "table": "post"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"post_visited_idx_8dd6ac19\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "post_visited_idx_8dd6ac19"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"post_visited_idx_8dd6ac19\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"post_visited_idx_8dd6ac19\"",
+        "sql": "CREATE INDEX \"post_visited_idx_8dd6ac19\" ON \"post\" (\"visited\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"post_visited_idx_8dd6ac19\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "post_visited_idx_8dd6ac19"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"post_visited_idx_8dd6ac19\""
+        }
+      },
+      {
+        "description": "verify index \"post_visited_idx_8dd6ac19\" on \"post\" covers (visited)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('post') WHERE name = 'post_visited_idx_8dd6ac19' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('post_visited_idx_8dd6ac19')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('post_visited_idx_8dd6ac19') WHERE (seqno, name) IN (VALUES (0, 'visited'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.post_tag.post_tag_post_id_idx_865a6df2",
+    "label": "Create index post_tag_post_id_idx_865a6df2 on post_tag",
+    "summary": "Creates index post_tag_post_id_idx_865a6df2 on post_tag",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "post_tag_post_id_idx_865a6df2",
+        "table": "post_tag"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"post_tag_post_id_idx_865a6df2\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "post_tag_post_id_idx_865a6df2"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"post_tag_post_id_idx_865a6df2\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"post_tag_post_id_idx_865a6df2\"",
+        "sql": "CREATE INDEX \"post_tag_post_id_idx_865a6df2\" ON \"post_tag\" (\"post_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"post_tag_post_id_idx_865a6df2\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "post_tag_post_id_idx_865a6df2"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"post_tag_post_id_idx_865a6df2\""
+        }
+      },
+      {
+        "description": "verify index \"post_tag_post_id_idx_865a6df2\" on \"post_tag\" covers (post_id)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('post_tag') WHERE name = 'post_tag_post_id_idx_865a6df2' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('post_tag_post_id_idx_865a6df2')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('post_tag_post_id_idx_865a6df2') WHERE (seqno, name) IN (VALUES (0, 'post_id'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.post_tag.post_tag_tag_id_idx_94b47830",
+    "label": "Create index post_tag_tag_id_idx_94b47830 on post_tag",
+    "summary": "Creates index post_tag_tag_id_idx_94b47830 on post_tag",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "post_tag_tag_id_idx_94b47830",
+        "table": "post_tag"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"post_tag_tag_id_idx_94b47830\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "post_tag_tag_id_idx_94b47830"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"post_tag_tag_id_idx_94b47830\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"post_tag_tag_id_idx_94b47830\"",
+        "sql": "CREATE INDEX \"post_tag_tag_id_idx_94b47830\" ON \"post_tag\" (\"tag_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"post_tag_tag_id_idx_94b47830\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "post_tag_tag_id_idx_94b47830"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"post_tag_tag_id_idx_94b47830\""
+        }
+      },
+      {
+        "description": "verify index \"post_tag_tag_id_idx_94b47830\" on \"post_tag\" covers (tag_id)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('post_tag') WHERE name = 'post_tag_tag_id_idx_94b47830' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('post_tag_tag_id_idx_94b47830')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('post_tag_tag_id_idx_94b47830') WHERE (seqno, name) IN (VALUES (0, 'tag_id'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.post_tag.post_tag_tag_id_post_id_idx_b36b406c",
+    "label": "Create index post_tag_tag_id_post_id_idx_b36b406c on post_tag",
+    "summary": "Creates index post_tag_tag_id_post_id_idx_b36b406c on post_tag",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "post_tag_tag_id_post_id_idx_b36b406c",
+        "table": "post_tag"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"post_tag_tag_id_post_id_idx_b36b406c\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "post_tag_tag_id_post_id_idx_b36b406c"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"post_tag_tag_id_post_id_idx_b36b406c\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"post_tag_tag_id_post_id_idx_b36b406c\"",
+        "sql": "CREATE INDEX \"post_tag_tag_id_post_id_idx_b36b406c\" ON \"post_tag\" (\"tag_id\", \"post_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"post_tag_tag_id_post_id_idx_b36b406c\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "post_tag_tag_id_post_id_idx_b36b406c"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"post_tag_tag_id_post_id_idx_b36b406c\""
+        }
+      },
+      {
+        "description": "verify index \"post_tag_tag_id_post_id_idx_b36b406c\" on \"post_tag\" covers (tag_id, post_id)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('post_tag') WHERE name = 'post_tag_tag_id_post_id_idx_b36b406c' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('post_tag_tag_id_post_id_idx_b36b406c')) = 2 AND (SELECT COUNT(*) FROM pragma_index_info('post_tag_tag_id_post_id_idx_b36b406c') WHERE (seqno, name) IN (VALUES (0, 'tag_id'), (1, 'post_id'))) = 2"
+      }
+    ]
+  },
+  {
+    "id": "index.quote.quote_end_id_idx_65d5cc11",
+    "label": "Create index quote_end_id_idx_65d5cc11 on quote",
+    "summary": "Creates index quote_end_id_idx_65d5cc11 on quote",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "quote_end_id_idx_65d5cc11",
+        "table": "quote"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"quote_end_id_idx_65d5cc11\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "quote_end_id_idx_65d5cc11"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"quote_end_id_idx_65d5cc11\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"quote_end_id_idx_65d5cc11\"",
+        "sql": "CREATE INDEX \"quote_end_id_idx_65d5cc11\" ON \"quote\" (\"end_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"quote_end_id_idx_65d5cc11\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "quote_end_id_idx_65d5cc11"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"quote_end_id_idx_65d5cc11\""
+        }
+      },
+      {
+        "description": "verify index \"quote_end_id_idx_65d5cc11\" on \"quote\" covers (end_id)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('quote') WHERE name = 'quote_end_id_idx_65d5cc11' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('quote_end_id_idx_65d5cc11')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('quote_end_id_idx_65d5cc11') WHERE (seqno, name) IN (VALUES (0, 'end_id'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.quote.quote_post_id_idx_865a6df2",
+    "label": "Create index quote_post_id_idx_865a6df2 on quote",
+    "summary": "Creates index quote_post_id_idx_865a6df2 on quote",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "quote_post_id_idx_865a6df2",
+        "table": "quote"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"quote_post_id_idx_865a6df2\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "quote_post_id_idx_865a6df2"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"quote_post_id_idx_865a6df2\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"quote_post_id_idx_865a6df2\"",
+        "sql": "CREATE INDEX \"quote_post_id_idx_865a6df2\" ON \"quote\" (\"post_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"quote_post_id_idx_865a6df2\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "quote_post_id_idx_865a6df2"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"quote_post_id_idx_865a6df2\""
+        }
+      },
+      {
+        "description": "verify index \"quote_post_id_idx_865a6df2\" on \"quote\" covers (post_id)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('quote') WHERE name = 'quote_post_id_idx_865a6df2' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('quote_post_id_idx_865a6df2')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('quote_post_id_idx_865a6df2') WHERE (seqno, name) IN (VALUES (0, 'post_id'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.quote.quote_start_id_idx_947e8a50",
+    "label": "Create index quote_start_id_idx_947e8a50 on quote",
+    "summary": "Creates index quote_start_id_idx_947e8a50 on quote",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "quote_start_id_idx_947e8a50",
+        "table": "quote"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"quote_start_id_idx_947e8a50\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "quote_start_id_idx_947e8a50"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"quote_start_id_idx_947e8a50\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"quote_start_id_idx_947e8a50\"",
+        "sql": "CREATE INDEX \"quote_start_id_idx_947e8a50\" ON \"quote\" (\"start_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"quote_start_id_idx_947e8a50\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "quote_start_id_idx_947e8a50"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"quote_start_id_idx_947e8a50\""
+        }
+      },
+      {
+        "description": "verify index \"quote_start_id_idx_947e8a50\" on \"quote\" covers (start_id)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('quote') WHERE name = 'quote_start_id_idx_947e8a50' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('quote_start_id_idx_947e8a50')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('quote_start_id_idx_947e8a50') WHERE (seqno, name) IN (VALUES (0, 'start_id'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.quote.quote_status_weight_idx_5f9defda",
+    "label": "Create index quote_status_weight_idx_5f9defda on quote",
+    "summary": "Creates index quote_status_weight_idx_5f9defda on quote",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "quote_status_weight_idx_5f9defda",
+        "table": "quote"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"quote_status_weight_idx_5f9defda\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "quote_status_weight_idx_5f9defda"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"quote_status_weight_idx_5f9defda\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"quote_status_weight_idx_5f9defda\"",
+        "sql": "CREATE INDEX \"quote_status_weight_idx_5f9defda\" ON \"quote\" (\"status\", \"weight\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"quote_status_weight_idx_5f9defda\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "quote_status_weight_idx_5f9defda"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"quote_status_weight_idx_5f9defda\""
+        }
+      },
+      {
+        "description": "verify index \"quote_status_weight_idx_5f9defda\" on \"quote\" covers (status, weight)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('quote') WHERE name = 'quote_status_weight_idx_5f9defda' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('quote_status_weight_idx_5f9defda')) = 2 AND (SELECT COUNT(*) FROM pragma_index_info('quote_status_weight_idx_5f9defda') WHERE (seqno, name) IN (VALUES (0, 'status'), (1, 'weight'))) = 2"
+      }
+    ]
+  },
+  {
+    "id": "index.user.user_email_idx_46df9cad",
+    "label": "Create index user_email_idx_46df9cad on user",
+    "summary": "Creates index user_email_idx_46df9cad on user",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "user_email_idx_46df9cad",
+        "table": "user"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"user_email_idx_46df9cad\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "user_email_idx_46df9cad"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"user_email_idx_46df9cad\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"user_email_idx_46df9cad\"",
+        "sql": "CREATE INDEX \"user_email_idx_46df9cad\" ON \"user\" (\"email\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"user_email_idx_46df9cad\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "user_email_idx_46df9cad"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"user_email_idx_46df9cad\""
+        }
+      },
+      {
+        "description": "verify index \"user_email_idx_46df9cad\" on \"user\" covers (email)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('user') WHERE name = 'user_email_idx_46df9cad' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('user_email_idx_46df9cad')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('user_email_idx_46df9cad') WHERE (seqno, name) IN (VALUES (0, 'email'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.user.user_group_id_idx_704354b6",
+    "label": "Create index user_group_id_idx_704354b6 on user",
+    "summary": "Creates index user_group_id_idx_704354b6 on user",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "user_group_id_idx_704354b6",
+        "table": "user"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"user_group_id_idx_704354b6\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "user_group_id_idx_704354b6"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"user_group_id_idx_704354b6\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"user_group_id_idx_704354b6\"",
+        "sql": "CREATE INDEX \"user_group_id_idx_704354b6\" ON \"user\" (\"group_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"user_group_id_idx_704354b6\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "user_group_id_idx_704354b6"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"user_group_id_idx_704354b6\""
+        }
+      },
+      {
+        "description": "verify index \"user_group_id_idx_704354b6\" on \"user\" covers (group_id)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('user') WHERE name = 'user_group_id_idx_704354b6' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('user_group_id_idx_704354b6')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('user_group_id_idx_704354b6') WHERE (seqno, name) IN (VALUES (0, 'group_id'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.user.user_name_idx_ce87e6ba",
+    "label": "Create index user_name_idx_ce87e6ba on user",
+    "summary": "Creates index user_name_idx_ce87e6ba on user",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "user_name_idx_ce87e6ba",
+        "table": "user"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"user_name_idx_ce87e6ba\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "user_name_idx_ce87e6ba"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"user_name_idx_ce87e6ba\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"user_name_idx_ce87e6ba\"",
+        "sql": "CREATE INDEX \"user_name_idx_ce87e6ba\" ON \"user\" (\"name\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"user_name_idx_ce87e6ba\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "user_name_idx_ce87e6ba"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"user_name_idx_ce87e6ba\""
+        }
+      },
+      {
+        "description": "verify index \"user_name_idx_ce87e6ba\" on \"user\" covers (name)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('user') WHERE name = 'user_name_idx_ce87e6ba' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('user_name_idx_ce87e6ba')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('user_name_idx_ce87e6ba') WHERE (seqno, name) IN (VALUES (0, 'name'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.user_favorite.user_favorite_post_id_idx_865a6df2",
+    "label": "Create index user_favorite_post_id_idx_865a6df2 on user_favorite",
+    "summary": "Creates index user_favorite_post_id_idx_865a6df2 on user_favorite",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "user_favorite_post_id_idx_865a6df2",
+        "table": "user_favorite"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"user_favorite_post_id_idx_865a6df2\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "user_favorite_post_id_idx_865a6df2"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"user_favorite_post_id_idx_865a6df2\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"user_favorite_post_id_idx_865a6df2\"",
+        "sql": "CREATE INDEX \"user_favorite_post_id_idx_865a6df2\" ON \"user_favorite\" (\"post_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"user_favorite_post_id_idx_865a6df2\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "user_favorite_post_id_idx_865a6df2"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"user_favorite_post_id_idx_865a6df2\""
+        }
+      },
+      {
+        "description": "verify index \"user_favorite_post_id_idx_865a6df2\" on \"user_favorite\" covers (post_id)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('user_favorite') WHERE name = 'user_favorite_post_id_idx_865a6df2' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('user_favorite_post_id_idx_865a6df2')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('user_favorite_post_id_idx_865a6df2') WHERE (seqno, name) IN (VALUES (0, 'post_id'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.user_favorite.user_favorite_post_id_user_id_idx_a7f77bd6",
+    "label": "Create index user_favorite_post_id_user_id_idx_a7f77bd6 on user_favorite",
+    "summary": "Creates index user_favorite_post_id_user_id_idx_a7f77bd6 on user_favorite",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "user_favorite_post_id_user_id_idx_a7f77bd6",
+        "table": "user_favorite"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"user_favorite_post_id_user_id_idx_a7f77bd6\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "user_favorite_post_id_user_id_idx_a7f77bd6"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"user_favorite_post_id_user_id_idx_a7f77bd6\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"user_favorite_post_id_user_id_idx_a7f77bd6\"",
+        "sql": "CREATE INDEX \"user_favorite_post_id_user_id_idx_a7f77bd6\" ON \"user_favorite\" (\"post_id\", \"user_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"user_favorite_post_id_user_id_idx_a7f77bd6\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "user_favorite_post_id_user_id_idx_a7f77bd6"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"user_favorite_post_id_user_id_idx_a7f77bd6\""
+        }
+      },
+      {
+        "description": "verify index \"user_favorite_post_id_user_id_idx_a7f77bd6\" on \"user_favorite\" covers (post_id, user_id)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('user_favorite') WHERE name = 'user_favorite_post_id_user_id_idx_a7f77bd6' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('user_favorite_post_id_user_id_idx_a7f77bd6')) = 2 AND (SELECT COUNT(*) FROM pragma_index_info('user_favorite_post_id_user_id_idx_a7f77bd6') WHERE (seqno, name) IN (VALUES (0, 'post_id'), (1, 'user_id'))) = 2"
+      }
+    ]
+  },
+  {
+    "id": "index.user_favorite.user_favorite_user_id_idx_6c952402",
+    "label": "Create index user_favorite_user_id_idx_6c952402 on user_favorite",
+    "summary": "Creates index user_favorite_user_id_idx_6c952402 on user_favorite",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "user_favorite_user_id_idx_6c952402",
+        "table": "user_favorite"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"user_favorite_user_id_idx_6c952402\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "user_favorite_user_id_idx_6c952402"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"user_favorite_user_id_idx_6c952402\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"user_favorite_user_id_idx_6c952402\"",
+        "sql": "CREATE INDEX \"user_favorite_user_id_idx_6c952402\" ON \"user_favorite\" (\"user_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"user_favorite_user_id_idx_6c952402\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "user_favorite_user_id_idx_6c952402"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"user_favorite_user_id_idx_6c952402\""
+        }
+      },
+      {
+        "description": "verify index \"user_favorite_user_id_idx_6c952402\" on \"user_favorite\" covers (user_id)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('user_favorite') WHERE name = 'user_favorite_user_id_idx_6c952402' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('user_favorite_user_id_idx_6c952402')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('user_favorite_user_id_idx_6c952402') WHERE (seqno, name) IN (VALUES (0, 'user_id'))) = 1"
+      }
+    ]
+  }
+]

@@ -1,0 +1,77 @@
+/* ============================================================
+   UI 组件库 · Ant Design 风格设计令牌
+   组件均通过 var(--ui-*) 读取，可在任意容器上覆盖以定制主题
+   ============================================================ */
+
+:root {
+	--ui-color-primary: #1677ff;
+	--ui-color-primary-hover: #4096ff;
+	--ui-color-primary-active: #0958d9;
+	--ui-color-primary-bg: #e6f4ff;
+
+	--ui-color-error: #ff4d4f;
+	--ui-color-error-hover: #ff7875;
+	--ui-color-error-bg: #fff2f0;
+	--ui-color-warning: #faad14;
+	--ui-color-warning-bg: #fffbe6;
+
+	--ui-color-text: rgba(0, 0, 0, 0.88);
+	--ui-color-text-secondary: rgba(0, 0, 0, 0.65);
+	--ui-color-text-tertiary: rgba(0, 0, 0, 0.45);
+	--ui-color-text-inverse: #ffffff;
+
+	--ui-color-bg: #ffffff;
+	--ui-color-bg-hover: #f5f5f5;
+	--ui-color-fill: rgba(0, 0, 0, 0.02);
+	--ui-color-split: #f0f0f0;
+	--ui-color-border: #d9d9d9;
+	--ui-color-mask: rgba(0, 0, 0, 0.25);
+
+	--ui-shadow-sm:
+		0 1px 2px 0 rgba(0, 0, 0, 0.03), 0 1px 6px -1px rgba(0, 0, 0, 0.02),
+		0 2px 4px 0 rgba(0, 0, 0, 0.02);
+	--ui-shadow-md:
+		0 6px 16px -8px rgba(0, 0, 0, 0.08), 0 9px 28px 0 rgba(0, 0, 0, 0.05),
+		0 12px 48px 16px rgba(0, 0, 0, 0.03);
+
+	--ui-radius-sm: 4px;
+	--ui-radius: 6px;
+	--ui-radius-lg: 8px;
+
+	--ui-font:
+		-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'PingFang SC',
+		'Microsoft YaHei', sans-serif;
+	--ui-font-size: 14px;
+	--ui-control-height-sm: 24px;
+	--ui-control-height-md: 32px;
+	--ui-control-height-lg: 40px;
+	--ui-motion: 0.2s;
+}
+
+[data-theme='dark'] {
+	--ui-color-primary: #1668dc;
+	--ui-color-primary-hover: #3c89e8;
+	--ui-color-primary-active: #1352a9;
+	--ui-color-primary-bg: #111b26;
+
+	--ui-color-error: #ff4d4f;
+	--ui-color-error-hover: #ff7875;
+	--ui-color-error-bg: #2a1215;
+	--ui-color-warning: #faad14;
+	--ui-color-warning-bg: #2b2112;
+
+	--ui-color-text: rgba(255, 255, 255, 0.85);
+	--ui-color-text-secondary: rgba(255, 255, 255, 0.65);
+	--ui-color-text-tertiary: rgba(255, 255, 255, 0.45);
+	--ui-color-text-inverse: #ffffff;
+
+	--ui-color-bg: #141414;
+	--ui-color-bg-hover: #262626;
+	--ui-color-fill: rgba(255, 255, 255, 0.04);
+	--ui-color-split: #303030;
+	--ui-color-border: #434343;
+	--ui-color-mask: rgba(0, 0, 0, 0.6);
+
+	--ui-shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.24);
+	--ui-shadow-md: 0 6px 16px -8px rgba(0, 0, 0, 0.5), 0 9px 28px 0 rgba(0, 0, 0, 0.4);
+}

@@ -1,0 +1,43 @@
+import type { LayoutServerLoad } from './$types';
+import { isConfigValueHidden, parseConfigParam } from '#lib/config-param.js';
+import { getSessionUser } from '#lib/server/auth.js';
+import { repositories } from '#lib/server/repository/index.js';
+
+async function getLayoutData() {
+	const [dynasties, authorCount, postCount, dict, configurations] = await Promise.all([
+		repositories.dynasty.listOrdered(),
+		repositories.author.count(),
+		repositories.post.count(),
+		repositories.dict.listPublic(),
+		repositories.configuration.listPublic()
+	]);
+
+	const dictMap: Record<string, { value: string; label: string }[]> = {};
+	for (const row of dict) {
+		(dictMap[row.key] ??= []).push({ value: row.value, label: row.label });
+	}
+
+	// 有下级的父节点仅作分组，不作为配置项下发
+	const parentIds = new Set(
+		configurations.map((c) => c.parentId).filter((id): id is number => id !== null)
+	);
+	const control: Record<string, string> = {};
+	for (const row of configurations) {
+		if (parentIds.has(row.id)) continue;
+		if (isConfigValueHidden(parseConfigParam(row.param))) continue;
+		control[row.key] = row.value;
+	}
+
+	return {
+		dynasties,
+		authorCount,
+		postCount,
+		dict: dictMap,
+		control
+	};
+}
+
+export const load: LayoutServerLoad = async ({ cookies }) => {
+	const [data, user] = await Promise.all([getLayoutData(), getSessionUser(cookies)]);
+	return { ...data, user };
+};

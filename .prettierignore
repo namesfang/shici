@@ -13,3 +13,5 @@ src/lib/server/prisma/contract.json
 src/lib/server/prisma/contract.d.ts
 src/lib/server/prisma/ops.json
 src/lib/server/prisma/migration.json
+/migrations/
+/src/lib/server/vendor/

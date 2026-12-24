@@ -7,6 +7,6 @@ import contractJson from './contract.json' with { type: 'json' };
 export const contract = contractFromJson<Contract>(contractJson);
 
 export const db = sqlite({
-  contract,
-  path: process.env['DATABASE_URL']!,
+	contract,
+	path: process.env['DATABASE_URL']!
 });
