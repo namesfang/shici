@@ -1,7 +1,7 @@
 <script lang="ts">
-	import Pagination from '#lib/components/Pagination.svelte';
+	import Pagination from '#lib/components/(app)/Pagination.svelte';
 	import { Brand } from '#lib/components/ui';
-	import SearchBox from '#lib/components/SearchBox.svelte';
+	import SearchMan from '#lib/components/SearchMan.svelte';
 	import { highlightParts } from '#lib/highlight.js';
 	import type { PageData } from './$types';
 
@@ -23,7 +23,7 @@
 				<p class="muted">共寻得 {data.total.toLocaleString('zh-CN')} 首相关诗词</p>
 			{/if}
 		</div>
-		<SearchBox type={data.type} keyword={data.keyword} compact />
+		<SearchMan type={data.type} keyword={data.keyword} compact />
 	</div>
 	<div class="container tabs">
 		{#each tabs as tab (tab.value)}

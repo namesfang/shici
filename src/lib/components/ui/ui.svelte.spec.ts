@@ -2,6 +2,7 @@ import { createRawSnippet } from 'svelte';
 import { page } from 'vitest/browser';
 import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
+import Brand from './Brand.svelte';
 import Button from './Button.svelte';
 import Card from './Card.svelte';
 import Input from './Input.svelte';
@@ -9,8 +10,34 @@ import InputNumber from './InputNumber.svelte';
 import InputVariant from './InputVariant.svelte';
 import Pagination from './Pagination.svelte';
 import Select from './Select.svelte';
+import Segmented from './Segmented.svelte';
 import Switch from './Switch.svelte';
 import Tabs from './Tabs.svelte';
+import Textarea from './Textarea.svelte';
+
+describe('Brand.svelte', () => {
+	it('renders seal with trailing title', async () => {
+		const { container } = await render(Brand, {
+			text: '诗',
+			solid: true,
+			trailing: '诗词'
+		});
+
+		const root = container.querySelector('.brand')!;
+		expect(root).not.toBeNull();
+		expect(root.querySelector('.seal')?.textContent?.trim()).toBe('诗');
+		expect(root.querySelector('.seal')?.classList.contains('seal-solid')).toBe(true);
+		expect(root.querySelector('.brand-title')?.textContent).toBe('诗词');
+	});
+
+	it('renders only seal when trailing is empty', async () => {
+		const { container } = await render(Brand, { text: '印' });
+
+		expect(container.querySelector('.brand')).toBeNull();
+		expect(container.querySelector('.brand-title')).toBeNull();
+		expect(container.querySelector('.seal')?.textContent?.trim()).toBe('印');
+	});
+});
 
 describe('Button.svelte', () => {
 	it('renders and triggers click', async () => {
@@ -65,6 +92,65 @@ describe('Input.svelte', () => {
 		await page.getByRole('button', { name: '清空' }).click();
 		await expect.element(page.getByLabelText('诗人')).toHaveValue('');
 		expect(onClear).toHaveBeenCalledTimes(1);
+	});
+});
+
+describe('Textarea.svelte', () => {
+	it('binds value and updates count with maxlength', async () => {
+		const oninput = vi.fn();
+		await render(Textarea, {
+			value: '明月',
+			maxlength: 20,
+			showCount: true,
+			ariaLabel: '内容',
+			oninput
+		});
+
+		const textarea = page.getByLabelText('内容');
+		await expect.element(textarea).toHaveValue('明月');
+		await expect.element(page.getByText('2 / 20')).toBeInTheDocument();
+		await expect.element(textarea).toHaveAttribute('rows', '3');
+		await expect.element(textarea).toHaveAttribute('maxlength', '20');
+
+		await textarea.fill('举头望明月');
+		expect(oninput).toHaveBeenCalled();
+		await expect.element(page.getByText('5 / 20')).toBeInTheDocument();
+	});
+
+	it('applies size, status and disabled state', async () => {
+		const { container } = await render(Textarea, {
+			value: '内容',
+			size: 'small',
+			status: 'error',
+			disabled: true,
+			rows: 5,
+			ariaLabel: '备注'
+		});
+
+		const root = container.querySelector('.ui-textarea')!;
+		expect(root.classList.contains('ui-textarea-small')).toBe(true);
+		expect(root.classList.contains('ui-textarea-error')).toBe(true);
+		expect(root.classList.contains('ui-textarea-disabled')).toBe(true);
+
+		const textarea = page.getByLabelText('备注');
+		await expect.element(textarea).toBeDisabled();
+		await expect.element(textarea).toHaveAttribute('rows', '5');
+		await expect.element(textarea).toHaveAttribute('aria-invalid', 'true');
+	});
+
+	it('auto-sizes with content and caps at maxRows', async () => {
+		await render(Textarea, {
+			value: '第一行'.repeat(40),
+			autoSize: { minRows: 2, maxRows: 4 },
+			ariaLabel: '自适应'
+		});
+
+		const textarea = page.getByLabelText('自适应');
+		await expect
+			.poll(() => (textarea.element() as HTMLTextAreaElement).style.height)
+			.toMatch(/px$/);
+		const el = textarea.element() as HTMLTextAreaElement;
+		expect(el.style.overflowY).toBe('auto');
 	});
 });
 
@@ -298,6 +384,67 @@ describe('Tabs.svelte', () => {
 		expect(onchange).toHaveBeenCalledWith('b');
 
 		await expect.element(page.getByRole('tab', { name: '元曲' })).toBeDisabled();
+	});
+});
+
+describe('Segmented.svelte', () => {
+	const options = [
+		{ label: '诗词', value: 'content' },
+		{ label: '作者', value: 'author' },
+		{ label: '其他', value: 'other', disabled: true }
+	];
+
+	it('selects an option on click and notifies', async () => {
+		const onchange = vi.fn();
+		await render(Segmented, { options, value: 'content', onchange });
+
+		const content = page.getByRole('radio', { name: '诗词' });
+		await expect.element(content).toBeChecked();
+
+		await page.getByText('作者', { exact: true }).click();
+		await expect.element(page.getByRole('radio', { name: '作者' })).toBeChecked();
+		await expect.element(content).not.toBeChecked();
+		expect(onchange).toHaveBeenCalledTimes(1);
+		expect(onchange).toHaveBeenCalledWith('author');
+	});
+
+	it('does not select a disabled option', async () => {
+		const onchange = vi.fn();
+		await render(Segmented, { options, value: 'content', onchange });
+
+		const other = page.getByRole('radio', { name: '其他' });
+		await expect.element(other).toBeDisabled();
+		await page.getByText('其他', { exact: true }).click({ force: true });
+		await expect.element(page.getByRole('radio', { name: '诗词' })).toBeChecked();
+		await expect.element(other).not.toBeChecked();
+		expect(onchange).not.toHaveBeenCalled();
+	});
+
+	it('disables all options when the whole group is disabled', async () => {
+		await render(Segmented, { options, value: 'content', disabled: true });
+
+		const group = page.getByRole('radiogroup');
+		await expect.element(group).toHaveAttribute('aria-disabled', 'true');
+		for (const name of ['诗词', '作者', '其他']) {
+			await expect.element(page.getByRole('radio', { name })).toBeDisabled();
+		}
+	});
+
+	it('supports shorthand options, size, shape and block classes', async () => {
+		const { container } = await render(Segmented, {
+			options: ['唐诗', '宋词'],
+			value: '唐诗',
+			size: 'large',
+			shape: 'round',
+			block: true,
+			ariaLabel: '体裁'
+		});
+
+		const root = container.querySelector('.ui-segmented')!;
+		expect(root.classList.contains('ui-segmented-large')).toBe(true);
+		expect(root.classList.contains('ui-segmented-round')).toBe(true);
+		expect(root.classList.contains('ui-segmented-block')).toBe(true);
+		await expect.element(page.getByRole('radio', { name: '唐诗' })).toBeChecked();
 	});
 });
 

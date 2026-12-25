@@ -26,8 +26,8 @@ export const actions: Actions = {
 		const parsed = await parseForm(request, resetSchema);
 		if (!parsed.ok) return fail(400, { message: parsed.message });
 		const { token, password, confirmPassword } = parsed.data;
-		if (password.length < 6 || password.length > 72) {
-			return fail(400, { message: '密码长度需为 6–72 位' });
+		if (!password) {
+			return fail(400, { message: '请输入新密码' });
 		}
 		if (password !== confirmPassword) {
 			return fail(400, { message: '两次输入的密码不一致' });

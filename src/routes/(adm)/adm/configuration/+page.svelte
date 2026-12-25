@@ -2,10 +2,12 @@
 	import { tick, untrack } from 'svelte';
 	import { enhance } from '$app/forms';
 	import Tabs from '#lib/components/ui/Tabs.svelte';
-	import ConfigField from '#lib/components/ConfigField.svelte';
+	import ConfigField from '#lib/components/(adm)/ConfigField.svelte';
+	import { useFormMessage } from '#lib/components/ui';
 	import type { ActionData, PageData } from './$types';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
+	useFormMessage(() => form?.message);
 
 	let activeKey = $state(untrack(() => data.groups[0]?.key ?? ''));
 	let activeGroup = $derived(
@@ -127,10 +129,6 @@
 	</div>
 	<span class="adm-hint">共 {data.totalFields} 项</span>
 </div>
-
-{#if form?.message}
-	<p class="adm-flash" role="status">{form.message}</p>
-{/if}
 
 {#if data.groups.length === 0}
 	<div class="adm-card config-empty">暂无配置项</div>

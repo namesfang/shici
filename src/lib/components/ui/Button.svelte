@@ -222,6 +222,7 @@
 	}
 
 	.ui-btn-text {
+		background: transparent;
 		border-color: transparent;
 		box-shadow: none;
 		color: var(--ui-color-text);

@@ -17,7 +17,7 @@ import type {
 } from '@prisma/orm-sqlite/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'9aeb7ab6fb70e3d9afcf5525c3267f1c3100488e7117f5d694e69fc17ae808ee'>;
+  StorageHashBase<'ecae5a1a3f8d13c34f64c8832afa28d4488aac76f47e8ad1b62762037f078376'>;
 export type ExecutionHash =
   ExecutionHashBase<'15b57245dfa1b3f06ab325ff0945e42f05a844f39e9df2ceda37823d1e5f9f3e'>;
 export type ProfileHash =
@@ -225,7 +225,7 @@ export namespace Models {
     profiles: FieldOutputTypes['unbound']['Author']['profiles'];
     pseudonym: FieldOutputTypes['unbound']['Author']['pseudonym'];
     updatedAt: FieldOutputTypes['unbound']['Author']['updatedAt'];
-    visited: FieldOutputTypes['unbound']['Author']['visited'];
+    visitCount: FieldOutputTypes['unbound']['Author']['visitCount'];
     dynasty: Dynasty;
     posts: Post[];
     readonly [RelationKeys]?: 'dynasty' | 'posts';
@@ -250,6 +250,7 @@ export namespace Models {
     content: FieldOutputTypes['unbound']['Content']['content'];
     id: FieldOutputTypes['unbound']['Content']['id'];
     postId: FieldOutputTypes['unbound']['Content']['postId'];
+    visitCount: FieldOutputTypes['unbound']['Content']['visitCount'];
     post: Post;
     quoteEnds: Quote[];
     quoteStarts: Quote[];
@@ -292,13 +293,24 @@ export namespace Models {
   export type Form = {
     id: FieldOutputTypes['unbound']['Form']['id'];
     name: FieldOutputTypes['unbound']['Form']['name'];
-    visited: FieldOutputTypes['unbound']['Form']['visited'];
     posts: Post[];
     readonly [RelationKeys]?: 'posts';
   };
+  export type Menu = {
+    disabled: FieldOutputTypes['unbound']['Menu']['disabled'];
+    hint: FieldOutputTypes['unbound']['Menu']['hint'];
+    href: FieldOutputTypes['unbound']['Menu']['href'];
+    icon: FieldOutputTypes['unbound']['Menu']['icon'];
+    id: FieldOutputTypes['unbound']['Menu']['id'];
+    isCommon: FieldOutputTypes['unbound']['Menu']['isCommon'];
+    label: FieldOutputTypes['unbound']['Menu']['label'];
+    orderNumber: FieldOutputTypes['unbound']['Menu']['orderNumber'];
+    parentId: FieldOutputTypes['unbound']['Menu']['parentId'];
+    children: Menu[];
+    parent: Menu | null;
+    readonly [RelationKeys]?: 'children' | 'parent';
+  };
   export type PasswordResetToken = {
-    attempts: FieldOutputTypes['unbound']['PasswordResetToken']['attempts'];
-    codeHash: FieldOutputTypes['unbound']['PasswordResetToken']['codeHash'];
     createdAt: FieldOutputTypes['unbound']['PasswordResetToken']['createdAt'];
     expiresAt: FieldOutputTypes['unbound']['PasswordResetToken']['expiresAt'];
     id: FieldOutputTypes['unbound']['PasswordResetToken']['id'];
@@ -315,27 +327,18 @@ export namespace Models {
     dynastyId: FieldOutputTypes['unbound']['Post']['dynastyId'];
     formId: FieldOutputTypes['unbound']['Post']['formId'];
     id: FieldOutputTypes['unbound']['Post']['id'];
-    tags: FieldOutputTypes['unbound']['Post']['tags'];
     title: FieldOutputTypes['unbound']['Post']['title'];
     updatedAt: FieldOutputTypes['unbound']['Post']['updatedAt'];
-    visited: FieldOutputTypes['unbound']['Post']['visited'];
+    visitCount: FieldOutputTypes['unbound']['Post']['visitCount'];
     author: Author;
     contents: Content[];
     corrections: Correction[];
     dynasty: Dynasty;
-    favorites: UserFavorite[];
     form: Form;
     postTags: PostTag[];
     quotes: Quote[];
     readonly [RelationKeys]?:
-      | 'author'
-      | 'contents'
-      | 'corrections'
-      | 'dynasty'
-      | 'favorites'
-      | 'form'
-      | 'postTags'
-      | 'quotes';
+      'author' | 'contents' | 'corrections' | 'dynasty' | 'form' | 'postTags' | 'quotes';
   };
   export type PostTag = {
     id: FieldOutputTypes['unbound']['PostTag']['id'];
@@ -375,12 +378,22 @@ export namespace Models {
     id: FieldOutputTypes['unbound']['User']['id'];
     name: FieldOutputTypes['unbound']['User']['name'];
     nick: FieldOutputTypes['unbound']['User']['nick'];
+    collections: UserCollection[];
     corrections: Correction[];
     credential: UserCredential | null;
-    favorites: UserFavorite[];
     group: UserGroup | null;
     resetTokens: PasswordResetToken[];
-    readonly [RelationKeys]?: 'corrections' | 'credential' | 'favorites' | 'group' | 'resetTokens';
+    readonly [RelationKeys]?:
+      'collections' | 'corrections' | 'credential' | 'group' | 'resetTokens';
+  };
+  export type UserCollection = {
+    createdAt: FieldOutputTypes['unbound']['UserCollection']['createdAt'];
+    id: FieldOutputTypes['unbound']['UserCollection']['id'];
+    linkId: FieldOutputTypes['unbound']['UserCollection']['linkId'];
+    type: FieldOutputTypes['unbound']['UserCollection']['type'];
+    userId: FieldOutputTypes['unbound']['UserCollection']['userId'];
+    user: User;
+    readonly [RelationKeys]?: 'user';
   };
   export type UserCredential = {
     hash: FieldOutputTypes['unbound']['UserCredential']['hash'];
@@ -388,15 +401,6 @@ export namespace Models {
     userId: FieldOutputTypes['unbound']['UserCredential']['userId'];
     user: User;
     readonly [RelationKeys]?: 'user';
-  };
-  export type UserFavorite = {
-    createdAt: FieldOutputTypes['unbound']['UserFavorite']['createdAt'];
-    id: FieldOutputTypes['unbound']['UserFavorite']['id'];
-    postId: FieldOutputTypes['unbound']['UserFavorite']['postId'];
-    userId: FieldOutputTypes['unbound']['UserFavorite']['userId'];
-    post: Post;
-    user: User;
-    readonly [RelationKeys]?: 'post' | 'user';
   };
   export type UserGroup = {
     code: FieldOutputTypes['unbound']['UserGroup']['code'];
@@ -417,14 +421,15 @@ export declare const models: {
   Dict: Models.Dict;
   Dynasty: Models.Dynasty;
   Form: Models.Form;
+  Menu: Models.Menu;
   PasswordResetToken: Models.PasswordResetToken;
   Post: Models.Post;
   PostTag: Models.PostTag;
   Quote: Models.Quote;
   Tag: Models.Tag;
   User: Models.User;
+  UserCollection: Models.UserCollection;
   UserCredential: Models.UserCredential;
-  UserFavorite: Models.UserFavorite;
   UserGroup: Models.UserGroup;
 };
 
@@ -538,7 +543,7 @@ type ContractBase = Omit<
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
                 };
-                readonly visited: {
+                readonly visit_count: {
                   readonly dataType: 'sqlite/integer';
                   readonly codecId: 'sqlite/integer@1';
                   readonly nullable: false;
@@ -571,9 +576,9 @@ type ContractBase = Omit<
                   readonly unique: false;
                 },
                 {
-                  readonly name: 'author_visited_idx_8dd6ac19';
-                  readonly prefix: 'author_visited_idx';
-                  readonly columns: readonly ['visited'];
+                  readonly name: 'author_visit_count_idx_c84d87f5';
+                  readonly prefix: 'author_visit_count_idx';
+                  readonly columns: readonly ['visit_count'];
                   readonly unique: false;
                 },
               ];
@@ -748,6 +753,16 @@ type ContractBase = Omit<
                   readonly dataType: 'sqlite/integer';
                   readonly codecId: 'sqlite/integer@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly visit_count: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/integer@1', '0'>;
+                  };
                   readonly many: false;
                 };
               };
@@ -1060,14 +1075,94 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
-                readonly visited: {
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
+            readonly menu: {
+              columns: {
+                readonly disabled: {
+                  readonly dataType: 'sqlite/boolean';
+                  readonly codecId: 'sqlite/boolean@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/boolean@1', false>;
+                  };
+                  readonly many: false;
+                };
+                readonly hint: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/text@1', ''>;
+                  };
+                  readonly many: false;
+                };
+                readonly href: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/text@1', ''>;
+                  };
+                  readonly many: false;
+                };
+                readonly icon: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/text@1', ''>;
+                  };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly is_common: {
+                  readonly dataType: 'sqlite/boolean';
+                  readonly codecId: 'sqlite/boolean@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/boolean@1', false>;
+                  };
+                  readonly many: false;
+                };
+                readonly label: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly order_number: {
                   readonly dataType: 'sqlite/integer';
                   readonly codecId: 'sqlite/integer@1';
                   readonly nullable: false;
                   readonly default: {
                     readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'sqlite/integer@1', '0'>;
+                    readonly value: DefaultLiteralValue<'sqlite/integer@1', '99'>;
                   };
+                  readonly many: false;
+                };
+                readonly parent_id: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
               };
@@ -1075,32 +1170,41 @@ type ContractBase = Omit<
               uniques: readonly [];
               indexes: readonly [
                 {
-                  readonly name: 'form_visited_idx_8dd6ac19';
-                  readonly prefix: 'form_visited_idx';
-                  readonly columns: readonly ['visited'];
+                  readonly name: 'menu_disabled_order_number_idx_e1085c94';
+                  readonly prefix: 'menu_disabled_order_number_idx';
+                  readonly columns: readonly ['disabled', 'order_number'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'menu_parent_id_idx_ab33b399';
+                  readonly prefix: 'menu_parent_id_idx';
+                  readonly columns: readonly ['parent_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'menu_parent_id_order_number_idx_60c701e2';
+                  readonly prefix: 'menu_parent_id_order_number_idx';
+                  readonly columns: readonly ['parent_id', 'order_number'];
                   readonly unique: false;
                 },
               ];
-              foreignKeys: readonly [];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'menu';
+                    readonly columns: readonly ['parent_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'menu';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly password_reset_token: {
               columns: {
-                readonly attempts: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'sqlite/integer@1', '0'>;
-                  };
-                  readonly many: false;
-                };
-                readonly code_hash: {
-                  readonly dataType: 'sqlite/text';
-                  readonly codecId: 'sqlite/text@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
                 readonly created_at: {
                   readonly dataType: 'sqlite/datetime';
                   readonly codecId: 'sqlite/datetime@1';
@@ -1156,12 +1260,6 @@ type ContractBase = Omit<
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [{ readonly columns: readonly ['token_hash'] }];
               indexes: readonly [
-                {
-                  readonly name: 'password_reset_token_code_hash_idx_5f625c53';
-                  readonly prefix: 'password_reset_token_code_hash_idx';
-                  readonly columns: readonly ['code_hash'];
-                  readonly unique: false;
-                },
                 {
                   readonly name: 'password_reset_token_user_id_idx_6c952402';
                   readonly prefix: 'password_reset_token_user_id_idx';
@@ -1227,16 +1325,6 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
-                readonly tags: {
-                  readonly dataType: 'sqlite/text';
-                  readonly codecId: 'sqlite/text@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'sqlite/text@1', ''>;
-                  };
-                  readonly many: false;
-                };
                 readonly title: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -1250,7 +1338,7 @@ type ContractBase = Omit<
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
                 };
-                readonly visited: {
+                readonly visit_count: {
                   readonly dataType: 'sqlite/integer';
                   readonly codecId: 'sqlite/integer@1';
                   readonly nullable: false;
@@ -1289,9 +1377,9 @@ type ContractBase = Omit<
                   readonly unique: false;
                 },
                 {
-                  readonly name: 'post_dynasty_id_visited_idx_728cd0ba';
-                  readonly prefix: 'post_dynasty_id_visited_idx';
-                  readonly columns: readonly ['dynasty_id', 'visited'];
+                  readonly name: 'post_dynasty_id_visit_count_idx_b4a83766';
+                  readonly prefix: 'post_dynasty_id_visit_count_idx';
+                  readonly columns: readonly ['dynasty_id', 'visit_count'];
                   readonly unique: false;
                 },
                 {
@@ -1301,15 +1389,15 @@ type ContractBase = Omit<
                   readonly unique: false;
                 },
                 {
-                  readonly name: 'post_form_id_visited_idx_a7acde82';
-                  readonly prefix: 'post_form_id_visited_idx';
-                  readonly columns: readonly ['form_id', 'visited'];
+                  readonly name: 'post_form_id_visit_count_idx_825d45ff';
+                  readonly prefix: 'post_form_id_visit_count_idx';
+                  readonly columns: readonly ['form_id', 'visit_count'];
                   readonly unique: false;
                 },
                 {
-                  readonly name: 'post_visited_idx_8dd6ac19';
-                  readonly prefix: 'post_visited_idx';
-                  readonly columns: readonly ['visited'];
+                  readonly name: 'post_visit_count_idx_c84d87f5';
+                  readonly prefix: 'post_visit_count_idx';
+                  readonly columns: readonly ['visit_count'];
                   readonly unique: false;
                 },
               ];
@@ -1696,6 +1784,79 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly user_collection: {
+              columns: {
+                readonly created_at: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly link_id: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly type: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/integer@1', '2'>;
+                  };
+                  readonly many: false;
+                };
+                readonly user_id: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['user_id', 'type', 'link_id'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'user_collection_type_link_id_idx_caabe4b5';
+                  readonly prefix: 'user_collection_type_link_id_idx';
+                  readonly columns: readonly ['type', 'link_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'user_collection_user_id_idx_6c952402';
+                  readonly prefix: 'user_collection_user_id_idx';
+                  readonly columns: readonly ['user_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'user_collection';
+                    readonly columns: readonly ['user_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'user';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly user_credential: {
               columns: {
                 readonly hash: {
@@ -1729,87 +1890,6 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'unbound' & NamespaceId;
                     readonly tableName: 'user_credential';
-                    readonly columns: readonly ['user_id'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'unbound' & NamespaceId;
-                    readonly tableName: 'user';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-              ];
-            };
-            readonly user_favorite: {
-              columns: {
-                readonly created_at: {
-                  readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
-                  readonly nullable: false;
-                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
-                  readonly many: false;
-                };
-                readonly id: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'function';
-                    readonly expression: 'autoincrement()';
-                  };
-                  readonly many: false;
-                };
-                readonly post_id: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-                readonly user_id: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-              };
-              primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [{ readonly columns: readonly ['user_id', 'post_id'] }];
-              indexes: readonly [
-                {
-                  readonly name: 'user_favorite_post_id_idx_865a6df2';
-                  readonly prefix: 'user_favorite_post_id_idx';
-                  readonly columns: readonly ['post_id'];
-                  readonly unique: false;
-                },
-                {
-                  readonly name: 'user_favorite_post_id_user_id_idx_a7f77bd6';
-                  readonly prefix: 'user_favorite_post_id_user_id_idx';
-                  readonly columns: readonly ['post_id', 'user_id'];
-                  readonly unique: false;
-                },
-                {
-                  readonly name: 'user_favorite_user_id_idx_6c952402';
-                  readonly prefix: 'user_favorite_user_id_idx';
-                  readonly columns: readonly ['user_id'];
-                  readonly unique: false;
-                },
-              ];
-              foreignKeys: readonly [
-                {
-                  readonly source: {
-                    readonly namespaceId: 'unbound' & NamespaceId;
-                    readonly tableName: 'user_favorite';
-                    readonly columns: readonly ['post_id'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'unbound' & NamespaceId;
-                    readonly tableName: 'post';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'unbound' & NamespaceId;
-                    readonly tableName: 'user_favorite';
                     readonly columns: readonly ['user_id'];
                   };
                   readonly target: {
@@ -1895,6 +1975,7 @@ type ContractBase = Omit<
     readonly dict: { readonly namespace: 'unbound' & NamespaceId; readonly model: 'Dict' };
     readonly dynasty: { readonly namespace: 'unbound' & NamespaceId; readonly model: 'Dynasty' };
     readonly form: { readonly namespace: 'unbound' & NamespaceId; readonly model: 'Form' };
+    readonly menu: { readonly namespace: 'unbound' & NamespaceId; readonly model: 'Menu' };
     readonly password_reset_token: {
       readonly namespace: 'unbound' & NamespaceId;
       readonly model: 'PasswordResetToken';
@@ -1904,13 +1985,13 @@ type ContractBase = Omit<
     readonly quote: { readonly namespace: 'unbound' & NamespaceId; readonly model: 'Quote' };
     readonly tag: { readonly namespace: 'unbound' & NamespaceId; readonly model: 'Tag' };
     readonly user: { readonly namespace: 'unbound' & NamespaceId; readonly model: 'User' };
+    readonly user_collection: {
+      readonly namespace: 'unbound' & NamespaceId;
+      readonly model: 'UserCollection';
+    };
     readonly user_credential: {
       readonly namespace: 'unbound' & NamespaceId;
       readonly model: 'UserCredential';
-    };
-    readonly user_favorite: {
-      readonly namespace: 'unbound' & NamespaceId;
-      readonly model: 'UserFavorite';
     };
     readonly user_group: {
       readonly namespace: 'unbound' & NamespaceId;
@@ -1963,7 +2044,7 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
               };
-              readonly visited: {
+              readonly visitCount: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
               };
@@ -2007,7 +2088,7 @@ type ContractBase = Omit<
                 readonly profiles: { readonly column: 'profiles' };
                 readonly pseudonym: { readonly column: 'pseudonym' };
                 readonly updatedAt: { readonly column: 'updated_at' };
-                readonly visited: { readonly column: 'visited' };
+                readonly visitCount: { readonly column: 'visit_count' };
               };
             };
           };
@@ -2115,6 +2196,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
               };
+              readonly visitCount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
             };
             readonly relations: {
               readonly post: {
@@ -2159,6 +2244,7 @@ type ContractBase = Omit<
                 readonly content: { readonly column: 'content' };
                 readonly id: { readonly column: 'id' };
                 readonly postId: { readonly column: 'post_id' };
+                readonly visitCount: { readonly column: 'visit_count' };
               };
             };
           };
@@ -2372,10 +2458,6 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
-              readonly visited: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
-              };
             };
             readonly relations: {
               readonly posts: {
@@ -2396,20 +2478,91 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly id: { readonly column: 'id' };
                 readonly name: { readonly column: 'name' };
-                readonly visited: { readonly column: 'visited' };
+              };
+            };
+          };
+          readonly Menu: {
+            readonly fields: {
+              readonly disabled: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/boolean@1' };
+              };
+              readonly hint: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly href: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly icon: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
+              readonly isCommon: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/boolean@1' };
+              };
+              readonly label: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly orderNumber: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
+              readonly parentId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
+            };
+            readonly relations: {
+              readonly children: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Menu';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['parentId'];
+                };
+              };
+              readonly parent: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Menu';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['parentId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'menu';
+              readonly namespaceId: 'unbound';
+              readonly fields: {
+                readonly disabled: { readonly column: 'disabled' };
+                readonly hint: { readonly column: 'hint' };
+                readonly href: { readonly column: 'href' };
+                readonly icon: { readonly column: 'icon' };
+                readonly id: { readonly column: 'id' };
+                readonly isCommon: { readonly column: 'is_common' };
+                readonly label: { readonly column: 'label' };
+                readonly orderNumber: { readonly column: 'order_number' };
+                readonly parentId: { readonly column: 'parent_id' };
               };
             };
           };
           readonly PasswordResetToken: {
             readonly fields: {
-              readonly attempts: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
-              };
-              readonly codeHash: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
-              };
               readonly createdAt: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
@@ -2457,8 +2610,6 @@ type ContractBase = Omit<
               readonly table: 'password_reset_token';
               readonly namespaceId: 'unbound';
               readonly fields: {
-                readonly attempts: { readonly column: 'attempts' };
-                readonly codeHash: { readonly column: 'code_hash' };
                 readonly createdAt: { readonly column: 'created_at' };
                 readonly expiresAt: { readonly column: 'expires_at' };
                 readonly id: { readonly column: 'id' };
@@ -2491,10 +2642,6 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
               };
-              readonly tags: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
-              };
               readonly title: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
@@ -2503,7 +2650,7 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
               };
-              readonly visited: {
+              readonly visitCount: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
               };
@@ -2555,17 +2702,6 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['id'];
                 };
               };
-              readonly favorites: {
-                readonly to: {
-                  readonly namespace: 'unbound' & NamespaceId;
-                  readonly model: 'UserFavorite';
-                };
-                readonly cardinality: '1:N';
-                readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['postId'];
-                };
-              };
               readonly form: {
                 readonly to: {
                   readonly namespace: 'unbound' & NamespaceId;
@@ -2610,10 +2746,9 @@ type ContractBase = Omit<
                 readonly dynastyId: { readonly column: 'dynasty_id' };
                 readonly formId: { readonly column: 'form_id' };
                 readonly id: { readonly column: 'id' };
-                readonly tags: { readonly column: 'tags' };
                 readonly title: { readonly column: 'title' };
                 readonly updatedAt: { readonly column: 'updated_at' };
-                readonly visited: { readonly column: 'visited' };
+                readonly visitCount: { readonly column: 'visit_count' };
               };
             };
           };
@@ -2828,6 +2963,17 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly collections: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'UserCollection';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
               readonly corrections: {
                 readonly to: {
                   readonly namespace: 'unbound' & NamespaceId;
@@ -2846,17 +2992,6 @@ type ContractBase = Omit<
                 };
                 readonly cardinality: '1:1';
                 readonly nullable: true;
-                readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['userId'];
-                };
-              };
-              readonly favorites: {
-                readonly to: {
-                  readonly namespace: 'unbound' & NamespaceId;
-                  readonly model: 'UserFavorite';
-                };
-                readonly cardinality: '1:N';
                 readonly on: {
                   readonly localFields: readonly ['id'];
                   readonly targetFields: readonly ['userId'];
@@ -2900,6 +3035,55 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly UserCollection: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
+              readonly linkId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
+              readonly type: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
+            };
+            readonly relations: {
+              readonly user: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'User';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'user_collection';
+              readonly namespaceId: 'unbound';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'created_at' };
+                readonly id: { readonly column: 'id' };
+                readonly linkId: { readonly column: 'link_id' };
+                readonly type: { readonly column: 'type' };
+                readonly userId: { readonly column: 'user_id' };
+              };
+            };
+          };
           readonly UserCredential: {
             readonly fields: {
               readonly hash: {
@@ -2935,62 +3119,6 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly hash: { readonly column: 'hash' };
                 readonly id: { readonly column: 'id' };
-                readonly userId: { readonly column: 'user_id' };
-              };
-            };
-          };
-          readonly UserFavorite: {
-            readonly fields: {
-              readonly createdAt: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
-              };
-              readonly id: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
-              };
-              readonly postId: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
-              };
-              readonly userId: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
-              };
-            };
-            readonly relations: {
-              readonly post: {
-                readonly to: {
-                  readonly namespace: 'unbound' & NamespaceId;
-                  readonly model: 'Post';
-                };
-                readonly cardinality: 'N:1';
-                readonly nullable: false;
-                readonly on: {
-                  readonly localFields: readonly ['postId'];
-                  readonly targetFields: readonly ['id'];
-                };
-              };
-              readonly user: {
-                readonly to: {
-                  readonly namespace: 'unbound' & NamespaceId;
-                  readonly model: 'User';
-                };
-                readonly cardinality: 'N:1';
-                readonly nullable: false;
-                readonly on: {
-                  readonly localFields: readonly ['userId'];
-                  readonly targetFields: readonly ['id'];
-                };
-              };
-            };
-            readonly storage: {
-              readonly table: 'user_favorite';
-              readonly namespaceId: 'unbound';
-              readonly fields: {
-                readonly createdAt: { readonly column: 'created_at' };
-                readonly id: { readonly column: 'id' };
-                readonly postId: { readonly column: 'post_id' };
                 readonly userId: { readonly column: 'user_id' };
               };
             };

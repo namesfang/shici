@@ -1,18 +1,66 @@
 <script lang="ts">
-	import { enhanceAttach } from '#lib/enhance-attach.js';
-	import { Brand } from '#lib/components/ui';
+	import { untrack } from 'svelte';
+	import { applyAction, deserialize } from '$app/forms';
+	import {
+		Button,
+		Field,
+		Form,
+		Input,
+		inject,
+		useFormMessage,
+		type FormInstance,
+		type FormModel,
+		type FormRules
+	} from '#lib/components/ui';
 	import type { ActionData, PageData } from './$types';
 
 	type Challenge = { svg: string; token: string };
 
-	let { data, form }: { data: PageData; form: ActionData } = $props();
+	interface SignupModel extends FormModel {
+		name: string;
+		email: string;
+		password: string;
+		captcha: string;
+	}
 
-	let oldOpen = $state(false);
+	const USERNAME_PATTERN = /^[\w\u4e00-\u9fa5.-]{2,32}$/;
+
+	let { data, form }: { data: PageData; form: ActionData } = $props();
+	useFormMessage(() => form?.message, { isOk: () => false });
+	const message = inject();
+
+	let formRef: FormInstance | undefined = $state();
+	let submitting = $state(false);
 	let current = $state<Challenge | null>(null);
+	let model = $state<SignupModel>({
+		name: untrack(() => form?.name ?? ''),
+		email: untrack(() => form?.email ?? ''),
+		password: '',
+		captcha: ''
+	});
 
 	let requireCaptcha = $derived(data.requireCaptcha || form?.requireCaptcha === true);
-	let needOld = $derived(oldOpen || form?.needOldPassword === true);
 	let challenge = $derived<Challenge | null>(current ?? form?.captcha ?? data.captcha ?? null);
+
+	let rules = $derived<FormRules>({
+		name: [
+			{ required: true, message: '请输入账号' },
+			{ pattern: USERNAME_PATTERN, message: '账号需为 2–32 位中英文、数字、下划线、点或连字符' }
+		],
+		email: [
+			{ type: 'email', message: '邮箱格式不正确' },
+			{ max: 254, message: '邮箱长度不能超过 254 个字符' }
+		],
+		password: { required: true, message: '请输入密码' },
+		...(requireCaptcha
+			? {
+					captcha: [
+						{ required: true, message: '请输入验证码' },
+						{ len: 4, message: '验证码为 4 位字符' }
+					]
+				}
+			: {})
+	});
 
 	async function refreshCaptcha() {
 		try {
@@ -22,118 +70,129 @@
 			// 网络异常时保留当前验证码
 		}
 	}
+
+	async function handleSubmit(values: FormModel) {
+		if (submitting) return;
+		submitting = true;
+		try {
+			const body = new FormData();
+			for (const [key, value] of Object.entries(values)) {
+				if (typeof value === 'string') body.set(key, value);
+			}
+			body.set('captchaToken', challenge?.token ?? '');
+			const response = await fetch('?', {
+				method: 'POST',
+				body,
+				headers: { 'x-sveltekit-action': 'true' }
+			});
+			const result = deserialize(await response.text());
+			await applyAction(result);
+			if (result.type === 'failure') {
+				// 失败后服务端会下发新验证码，清除手动刷新的旧挑战与已输入的验证码
+				current = null;
+				model.captcha = '';
+				formRef?.clearValidate();
+			}
+		} catch {
+			message.fail('网络异常，请稍后重试');
+		} finally {
+			submitting = false;
+		}
+	}
 </script>
 
 <svelte:head>
-	<title>注册 · 中华诗词网</title>
+	<title>注册 · {data.env.TITLE}</title>
 </svelte:head>
 
 <div class="container signup-wrap">
-	<form
-		method="POST"
-		{@attach enhanceAttach}
-		onsubmit={() => (current = null)}
-		class="signup-card paper-card"
-	>
-		<div class="signup-seal"><Brand text="册" solid /></div>
-		<p class="eyebrow">中华诗词网</p>
-		<h1>注册入册</h1>
-		<p class="intro">注册后即可收藏喜欢的诗词、提交勘误，并进入后管端</p>
+	<div class="signup-card paper-card">
+		<h1>登记入册</h1>
+		<p class="intro"></p>
 
-		<label class="field-group">
-			<span>账号</span>
-			<input
-				class="field"
-				type="text"
-				name="name"
-				value={form?.name ?? ''}
-				autocomplete="username"
-				placeholder="2–32 位中英文、数字"
-				required
-			/>
-		</label>
-		<label class="field-group">
-			<span>邮箱 <em class="hint-inline">选填</em></span>
-			<input
-				class="field"
-				type="email"
-				name="email"
-				value={form?.email ?? ''}
-				autocomplete="email"
-				inputmode="email"
-				maxlength="254"
-				placeholder="用于密码找回"
-			/>
-			<em class="hint">填写后将收到注册通知，也可用于找回密码</em>
-		</label>
-		<label class="field-group">
-			<span>密码</span>
-			<input
-				class="field"
-				type="password"
-				name="password"
-				autocomplete="new-password"
-				placeholder="6–72 位"
-				required
-			/>
-		</label>
-
-		<button
-			type="button"
-			class="old-toggle"
-			onclick={() => (oldOpen = !oldOpen)}
-			aria-expanded={needOld}
-		>
-			{needOld ? '收起原密码' : '历史用户？填写原密码认领账号'}
-		</button>
-		{#if needOld}
-			<label class="field-group">
-				<span>原密码</span>
-				<input
-					class="field"
-					type="password"
-					name="oldPassword"
-					autocomplete="current-password"
-					placeholder="旧站账号的原密码"
-				/>
-				<em class="hint">老用户使用原密码验证身份后，即可用新密码完成注册</em>
-			</label>
-		{/if}
-
-		{#if requireCaptcha && challenge}
-			<input type="hidden" name="captchaToken" value={challenge.token} />
-			<label class="field-group">
-				<span>验证码 <em class="hint-inline">提交失败后需填写</em></span>
-				<div class="captcha-row">
-					<input
-						class="field"
-						type="text"
-						name="captcha"
-						autocomplete="off"
-						spellcheck="false"
-						placeholder="请输入图中字符"
-						maxlength="4"
-						required
+		<div class="signup-form">
+			<Form
+				bind:this={formRef}
+				bind:model
+				{rules}
+				labelPosition="top"
+				scrollToError
+				onsubmit={handleSubmit}
+			>
+				<Field name="name" label="账号">
+					<Input
+						size="large"
+						name="name"
+						bind:value={model.name}
+						autocomplete="username"
+						placeholder="2–32 位中英文、数字"
 					/>
-					<button type="button" class="captcha-img" onclick={refreshCaptcha} title="换一张">
-						<img src={challenge.svg} alt="图形验证码" width="140" height="52" />
-					</button>
+				</Field>
+
+				<Field name="email" label="邮箱" hint="选填，填写后将收到注册通知，也可用于找回密码">
+					<Input
+						size="large"
+						name="email"
+						bind:value={model.email}
+						autocomplete="email"
+						inputmode="email"
+						maxlength={254}
+						placeholder="用于密码找回"
+					/>
+				</Field>
+
+				<Field name="password" label="密码">
+					<Input
+						password
+						size="large"
+						name="password"
+						bind:value={model.password}
+						autocomplete="new-password"
+						placeholder="请输入密码"
+					/>
+				</Field>
+
+				{#if requireCaptcha && challenge}
+					<Field name="captcha" label="验证码" hint="点击图片可更换，验证码 10 分钟内有效">
+						<div class="captcha-row">
+							<Input
+								size="large"
+								name="captcha"
+								bind:value={model.captcha}
+								autocomplete="off"
+								maxlength={4}
+								placeholder="请输入图中字符"
+							/>
+							<button type="button" class="captcha-img" onclick={refreshCaptcha} title="换一张">
+								<img src={challenge.svg} alt="图形验证码" width="140" height="52" />
+							</button>
+						</div>
+					</Field>
+				{/if}
+
+				{#if !data.enabled}
+					<p class="notice" role="status">站点已关闭账号注册</p>
+				{/if}
+
+				<div class="submit-row">
+					<Button
+						type="primary"
+						size="large"
+						block
+						htmlType="submit"
+						disabled={!data.enabled}
+						loading={submitting}
+					>
+						注册
+					</Button>
 				</div>
-				<em class="hint">点击图片可更换，验证码 10 分钟内有效</em>
-			</label>
-		{/if}
+			</Form>
+		</div>
 
-		{#if form?.message}
-			<p class="notice" role="alert">{form.message}</p>
-		{:else if !data.enabled}
-			<p class="notice" role="status">站点已关闭账号注册</p>
-		{/if}
-
-		<button class="btn btn-primary submit" type="submit" disabled={!data.enabled}>注册</button>
 		<p class="footnote">
 			已有账号？<a href="/login">前往登录</a> · 返回 <a href="/">首页</a> 继续读诗
 		</p>
-	</form>
+	</div>
 </div>
 
 <style>
@@ -144,85 +203,71 @@
 	}
 
 	.signup-card {
+		--ui-color-primary: var(--cinnabar);
+		--ui-color-primary-hover: var(--cinnabar-deep);
+		--ui-color-primary-bg: var(--cinnabar-glow);
+		--ui-color-error: var(--cinnabar);
+		--ui-color-error-hover: var(--cinnabar-deep);
+		--ui-color-error-bg: var(--cinnabar-glow);
+		--ui-color-text: var(--ink);
+		--ui-color-text-secondary: var(--ink-soft);
+		--ui-color-text-tertiary: var(--ink-faint);
+		--ui-color-text-inverse: var(--ink-inverse);
+		--ui-color-bg: var(--paper-raised);
+		--ui-color-bg-hover: var(--cinnabar-wash);
+		--ui-color-border: var(--line);
+		--ui-radius: var(--radius);
+		--ui-font: var(--font-sans);
+		--ui-font-size: 15px;
+		--ui-control-height-lg: 44px;
+
 		width: min(100%, 400px);
 		padding: 42px 36px 34px;
 		text-align: center;
 	}
 
-	.signup-seal {
-		display: flex;
-		justify-content: center;
-		margin-bottom: 18px;
+	.signup-card :global(.ui-btn-primary) {
+		box-shadow: none;
 	}
 
 	.signup-card h1 {
-		margin-top: 10px;
+		margin-top: 0;
 		font-size: 1.7rem;
 		letter-spacing: 0.12em;
 	}
 
 	.intro {
-		margin: 8px 0 28px;
+		margin: 8px 0 24px;
 		font-family: var(--font-sans);
 		font-size: 13px;
 		color: var(--ink-faint);
 	}
 
-	.field-group {
-		display: block;
+	.signup-form {
 		text-align: left;
+	}
+
+	.signup-form :global(.ui-form-item) {
 		margin-bottom: 16px;
 	}
 
-	.field-group > span {
-		display: block;
-		margin-bottom: 6px;
-		font-family: var(--font-sans);
+	.signup-form :global(.ui-form-item-label) {
 		font-size: 12px;
 		color: var(--ink-soft);
-	}
-
-	.old-toggle {
-		display: block;
-		width: 100%;
-		margin: -4px 0 14px;
-		padding: 0;
-		text-align: left;
-		font-family: var(--font-sans);
-		font-size: 12px;
-		color: var(--cinnabar);
-	}
-
-	.old-toggle:hover {
-		text-decoration: underline;
-	}
-
-	.hint {
-		display: block;
-		margin-top: 6px;
-		font-family: var(--font-sans);
-		font-size: 11px;
-		font-style: normal;
-		line-height: 1.6;
-		color: var(--ink-faint);
-	}
-
-	.hint-inline {
-		margin-left: 6px;
-		font-size: 11px;
-		font-style: normal;
-		color: var(--ink-faint);
 	}
 
 	.captcha-row {
 		display: flex;
 		gap: 10px;
-		align-items: stretch;
+		align-items: center;
 	}
 
-	.captcha-row .field {
+	.captcha-row :global(.ui-input-wrap) {
 		flex: 1;
 		min-width: 0;
+	}
+
+	.captcha-row :global(.ui-input-wrap input) {
 		text-transform: uppercase;
 	}
 
@@ -233,6 +278,7 @@
 		border: 1px solid var(--line);
 		border-radius: var(--radius);
 		overflow: hidden;
+		cursor: pointer;
 	}
 
 	.captcha-img img {
@@ -254,16 +300,8 @@
 		text-align: left;
 	}
 
-	.submit {
-		width: 100%;
-		margin-top: 6px;
-		padding: 12px;
-		font-size: 15px;
-	}
-
-	.submit:disabled {
-		opacity: 0.55;
-		cursor: not-allowed;
+	.submit-row {
+		margin-top: 20px;
 	}
 
 	.footnote {

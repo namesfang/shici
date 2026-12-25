@@ -17,7 +17,9 @@ export default defineConfig(
 		'src/lib/server/prisma/migration.json',
 		'migrations/**',
 		'src/lib/server/vendor/**',
-		'prisma.config.ts'
+		'prisma.config.ts',
+		'scripts/**',
+		'deploy/**'
 	]),
 	js.configs.recommended,
 	ts.configs.recommendedTypeChecked,

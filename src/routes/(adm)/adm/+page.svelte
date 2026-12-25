@@ -1,5 +1,5 @@
 <script lang="ts">
-	import BarChart from '#lib/components/BarChart.svelte';
+	import BarChart from '#lib/components/(adm)/BarChart.svelte';
 	import { Brand } from '#lib/components/ui';
 	import { formatDate } from '#lib/format.js';
 	import type { PageData } from './$types';
@@ -49,7 +49,7 @@
 		<div class="adm-stat">
 			<div class="adm-stat-label">收藏记录</div>
 			<div class="adm-stat-value">{data.stats.counts.favorite.toLocaleString('zh-CN')}</div>
-			<div class="adm-stat-sub">user_favorite</div>
+			<div class="adm-stat-sub">user_collection</div>
 		</div>
 		<div class="adm-stat">
 			<div class="adm-stat-label">纠错总数</div>
@@ -88,7 +88,7 @@
 							<tr>
 								<td class="nowrap">#{post.id}</td>
 								<td class="cell-limit">{post.title}</td>
-								<td class="nowrap">{post.visited.toLocaleString('zh-CN')}</td>
+								<td class="nowrap">{post.visitCount.toLocaleString('zh-CN')}</td>
 							</tr>
 						{/each}
 					</tbody>

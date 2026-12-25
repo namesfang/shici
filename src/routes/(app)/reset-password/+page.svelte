@@ -1,61 +1,138 @@
 <script lang="ts">
-	import { enhanceAttach } from '#lib/enhance-attach.js';
-	import { Brand } from '#lib/components/ui';
+	import { applyAction, deserialize } from '$app/forms';
+	import {
+		Button,
+		Field,
+		Form,
+		Input,
+		inject,
+		type FormInstance,
+		type FormModel,
+		type FormRules
+	} from '#lib/components/ui';
 	import type { ActionData, PageData } from './$types';
 
 	type FormState = { message?: string; done?: boolean };
 
+	interface ResetModel extends FormModel {
+		password: string;
+		confirmPassword: string;
+	}
+
 	let { data, form }: { data: PageData; form: ActionData } = $props();
-	let state = $derived((form ?? {}) as FormState);
+	const message = inject();
+	let status = $derived((form ?? {}) as FormState);
+
+	$effect(() => {
+		if (!status.message) return;
+		if (status.done) message.ok(status.message);
+		else message.fail(status.message);
+	});
+
+	let formRef: FormInstance | undefined = $state();
+	let submitting = $state(false);
+	let model = $state<ResetModel>({ password: '', confirmPassword: '' });
+
+	const rules: FormRules = {
+		password: { required: true, message: '请输入新密码' },
+		confirmPassword: [
+			{ required: true, message: '请再次输入新密码' },
+			{
+				validator: (value, ctx) => (value === ctx.model.password ? true : '两次输入的密码不一致')
+			}
+		]
+	};
+
+	function handleValuesChange(values: FormModel, name: string) {
+		if (name !== 'password') return;
+		if (typeof values.confirmPassword === 'string' && values.confirmPassword !== '') {
+			void formRef?.validateField('confirmPassword');
+		}
+	}
+
+	async function handleSubmit(values: FormModel) {
+		if (submitting) return;
+		submitting = true;
+		try {
+			const body = new FormData();
+			for (const [key, value] of Object.entries(values)) {
+				if (typeof value === 'string') body.set(key, value);
+			}
+			body.set('token', data.token);
+			const response = await fetch('?', {
+				method: 'POST',
+				body,
+				headers: { 'x-sveltekit-action': 'true' }
+			});
+			const result = deserialize(await response.text());
+			await applyAction(result);
+			if (result.type === 'failure') formRef?.clearValidate();
+		} catch {
+			message.fail('网络异常，请稍后重试');
+		} finally {
+			submitting = false;
+		}
+	}
 </script>
 
 <svelte:head>
-	<title>重置密码 · 中华诗词网</title>
+	<title>重置密码 · {data.env.TITLE}</title>
 </svelte:head>
 
 <div class="container reset-wrap">
 	<div class="reset-card paper-card">
-		<div class="reset-seal"><Brand text="改" solid /></div>
-		<p class="eyebrow">中华诗词网</p>
 		<h1>重置密码</h1>
 
-		{#if state.done}
-			<p class="notice success" role="status">{state.message}</p>
-			<a class="btn btn-primary submit" href="/login">前往登录</a>
+		{#if status.done}
+			<div class="submit-row">
+				<Button type="primary" size="large" block href="/login">前往登录</Button>
+			</div>
 		{:else if !data.valid}
 			<p class="notice" role="alert">重置链接无效或已过期，请重新申请。</p>
-			<a class="btn btn-primary submit" href="/forgot-password">重新找回密码</a>
+			<div class="submit-row">
+				<Button type="primary" size="large" block href="/forgot-password">重新找回密码</Button>
+			</div>
 		{:else}
 			<p class="intro">请为账号设置一个新密码，链接仅可使用一次</p>
-			<form method="POST" {@attach enhanceAttach}>
-				<input type="hidden" name="token" value={data.token} />
-				<label class="field-group">
-					<span>新密码</span>
-					<input
-						class="field"
-						type="password"
-						name="password"
-						autocomplete="new-password"
-						placeholder="6–72 位"
-						required
-					/>
-				</label>
-				<label class="field-group">
-					<span>确认新密码</span>
-					<input
-						class="field"
-						type="password"
-						name="confirmPassword"
-						autocomplete="new-password"
-						placeholder="请再次输入新密码"
-						required
-					/>
-				</label>
-				{#if state.message}
-					<p class="notice" role="alert">{state.message}</p>
-				{/if}
-				<button class="btn btn-primary submit" type="submit">重置密码</button>
-			</form>
+			<div class="reset-form">
+				<Form
+					bind:this={formRef}
+					bind:model
+					{rules}
+					labelPosition="top"
+					scrollToError
+					onsubmit={handleSubmit}
+					onvalueschange={handleValuesChange}
+				>
+					<Field name="password" label="新密码">
+						<Input
+							password
+							size="large"
+							name="password"
+							bind:value={model.password}
+							autocomplete="new-password"
+							placeholder="请输入新密码"
+						/>
+					</Field>
+
+					<Field name="confirmPassword" label="确认新密码">
+						<Input
+							password
+							size="large"
+							name="confirmPassword"
+							bind:value={model.confirmPassword}
+							autocomplete="new-password"
+							placeholder="请再次输入新密码"
+						/>
+					</Field>
+
+					<div class="submit-row">
+						<Button type="primary" htmlType="submit" size="large" block loading={submitting}>
+							重置密码
+						</Button>
+					</div>
+				</Form>
+			</div>
 		{/if}
 
 		<p class="footnote">
@@ -72,19 +149,35 @@
 	}
 
 	.reset-card {
+		--ui-color-primary: var(--cinnabar);
+		--ui-color-primary-hover: var(--cinnabar-deep);
+		--ui-color-primary-bg: var(--cinnabar-glow);
+		--ui-color-error: var(--cinnabar);
+		--ui-color-error-hover: var(--cinnabar-deep);
+		--ui-color-error-bg: var(--cinnabar-glow);
+		--ui-color-text: var(--ink);
+		--ui-color-text-secondary: var(--ink-soft);
+		--ui-color-text-tertiary: var(--ink-faint);
+		--ui-color-text-inverse: var(--ink-inverse);
+		--ui-color-bg: var(--paper-raised);
+		--ui-color-bg-hover: var(--cinnabar-wash);
+		--ui-color-border: var(--line);
+		--ui-radius: var(--radius);
+		--ui-font: var(--font-sans);
+		--ui-font-size: 15px;
+		--ui-control-height-lg: 44px;
+
 		width: min(100%, 400px);
 		padding: 42px 36px 34px;
 		text-align: center;
 	}
 
-	.reset-seal {
-		display: flex;
-		justify-content: center;
-		margin-bottom: 18px;
+	.reset-card :global(.ui-btn-primary) {
+		box-shadow: none;
 	}
 
 	.reset-card h1 {
-		margin-top: 10px;
+		margin-top: 0;
 		font-size: 1.7rem;
 		letter-spacing: 0.12em;
 	}
@@ -96,22 +189,21 @@
 		color: var(--ink-faint);
 	}
 
-	.field-group {
-		display: block;
+	.reset-form {
 		text-align: left;
+	}
+
+	.reset-form :global(.ui-form-item) {
 		margin-bottom: 16px;
 	}
 
-	.field-group > span {
-		display: block;
-		margin-bottom: 6px;
-		font-family: var(--font-sans);
+	.reset-form :global(.ui-form-item-label) {
 		font-size: 12px;
 		color: var(--ink-soft);
 	}
 
 	.notice {
-		margin: 0 0 16px;
+		margin: 16px 0;
 		padding: 10px 12px;
 		border: 1px solid var(--cinnabar);
 		border-radius: var(--radius);
@@ -123,19 +215,8 @@
 		text-align: left;
 	}
 
-	.notice.success {
-		border-color: var(--line);
-		background: var(--paper-raised);
-		color: var(--ink-soft);
-	}
-
-	.submit {
-		display: block;
-		width: 100%;
+	.submit-row {
 		margin-top: 6px;
-		padding: 12px;
-		font-size: 15px;
-		text-align: center;
 	}
 
 	.footnote {

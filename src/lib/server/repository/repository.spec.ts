@@ -35,7 +35,7 @@ function createTestDatabase(): { path: string; close: () => void } {
 	)`);
 	raw.exec(
 		`INSERT INTO prisma_signatures (space, core_hash, profile_hash, invariants)
-		 VALUES ('app', '722a35633607a50092af4d565c6120d5a99244f4110b3741106da2601e764cd9', '${contractJson.profileHash}', '[]')`
+		 VALUES ('app', '${contractJson.storage.storageHash}', '${contractJson.profileHash}', '[]')`
 	);
 	raw.close();
 	return { path, close: () => rmSync(dir, { recursive: true, force: true }) };
@@ -63,7 +63,7 @@ describe('repository 层', () => {
 		}
 	});
 
-	it('导出全部 16 个模型仓储并保留类型化 query 入口', () => {
+	it('导出全部 17 个模型仓储并保留类型化 query 入口', () => {
 		expect(Object.keys(repos).sort()).toEqual([
 			'author',
 			'configuration',
@@ -72,18 +72,49 @@ describe('repository 层', () => {
 			'dict',
 			'dynasty',
 			'form',
+			'menu',
 			'passwordResetToken',
 			'post',
 			'postTag',
 			'quote',
 			'tag',
 			'user',
+			'userCollection',
 			'userCredential',
-			'userFavorite',
 			'userGroup'
 		]);
 		expect(repos.dynasty.query()).toBe(client.orm.Dynasty);
 		expect(likePattern('李白')).toBe('%李白%');
+	});
+
+	it('menu 仓储按排序号返回并统计下级', async () => {
+		const group = await repos.menu.create({
+			label: '内容管理',
+			hint: '超管可见',
+			orderNumber: 2
+		});
+		const first = await repos.menu.create({
+			parentId: group.id,
+			label: '诗词管理',
+			href: '/adm/post',
+			icon: 'BookOpen',
+			orderNumber: 1
+		});
+		const second = await repos.menu.create({
+			parentId: group.id,
+			label: '诗人管理',
+			href: '/adm/author',
+			icon: 'UserRound',
+			orderNumber: 2
+		});
+		expect(await repos.menu.countByParentId(group.id)).toBe(2);
+		const rows = await repos.menu.listOrdered();
+		expect(rows.map((row) => row.id)).toEqual([first.id, group.id, second.id]);
+		expect(rows.find((row) => row.id === first.id)?.parentId).toBe(group.id);
+		await repos.menu.deleteById(first.id);
+		await repos.menu.deleteById(second.id);
+		await repos.menu.deleteById(group.id);
+		expect(await repos.menu.count()).toBe(0);
 	});
 
 	it('基础 CRUD 与计数通过契约默认值工作', async () => {
@@ -123,6 +154,39 @@ describe('repository 层', () => {
 		expect((await repos.userCredential.findByUserId(other.id))?.hash).toBe('guest-hash');
 	});
 
+	it('收藏列表按类型分类分页查询', async () => {
+		const user = await repos.user.create({ name: 'collector' });
+		const postItem = await repos.userCollection.create({
+			userId: user.id,
+			linkId: 101,
+			type: 2
+		});
+		const authorItem = await repos.userCollection.create({
+			userId: user.id,
+			linkId: 202,
+			type: 1
+		});
+
+		const posts = await repos.userCollection.listPageByUserId(user.id, {
+			page: 1,
+			size: 20,
+			type: 2
+		});
+		expect(posts.total).toBe(1);
+		expect(posts.items.map((item) => item.id)).toEqual([postItem.id]);
+
+		const authors = await repos.userCollection.listPageByUserId(user.id, {
+			page: 1,
+			size: 20,
+			type: 1
+		});
+		expect(authors.total).toBe(1);
+		expect(authors.items.map((item) => item.id)).toEqual([authorItem.id]);
+
+		const all = await repos.userCollection.listPageByUserId(user.id, { page: 1, size: 20 });
+		expect(all.total).toBe(2);
+	});
+
 	it('通用查询与级联删除方法行为正确', async () => {
 		const dynasty = await repos.dynasty.create({ name: '宋' });
 		const author = await repos.author.create({
@@ -144,7 +208,7 @@ describe('repository 层', () => {
 			endId: content.id,
 			weight: 10
 		});
-		await repos.userFavorite.create({ userId: 1, postId: post.id });
+		await repos.userCollection.create({ userId: 1, linkId: post.id, type: 2 });
 		const correction = await repos.correction.create({
 			postId: post.id,
 			userId: 1,
@@ -165,7 +229,7 @@ describe('repository 层', () => {
 		await repos.content.deleteById(content.id);
 		await repos.post.deleteWithRelations(post.id);
 		expect(await repos.post.findById(post.id)).toBeNull();
-		expect(await repos.userFavorite.countByPostId(post.id)).toBe(0);
+		expect(await repos.userCollection.countByPostId(post.id)).toBe(0);
 		expect(await repos.correction.countByPostId(post.id)).toBe(0);
 	});
 });

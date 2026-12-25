@@ -37,7 +37,7 @@ export class PostRepository extends BaseRepository<'Post', typeof db.orm.Post> {
 
 	listPopular(limit: number) {
 		return this.query()
-			.orderBy((p) => p.visited.desc())
+			.orderBy((p) => p.visitCount.desc())
 			.limit(limit)
 			.all();
 	}
@@ -223,7 +223,9 @@ export class PostRepository extends BaseRepository<'Post', typeof db.orm.Post> {
 
 	/** 删除诗词及其关联的收藏、纠错、标签关联 */
 	async deleteWithRelations(id: number): Promise<void> {
-		await this.orm.UserFavorite.where((f) => f.postId.eq(id)).deleteAll();
+		await this.orm.UserCollection.where((c) => c.type.eq(2))
+			.where((c) => c.linkId.eq(id))
+			.deleteAll();
 		await this.orm.Correction.where((c) => c.postId.eq(id)).deleteAll();
 		await this.orm.PostTag.where((pt) => pt.postId.eq(id)).deleteAll();
 		await this.deleteById(id);

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { SvelteURLSearchParams } from 'svelte/reactivity';
-	import Pagination from '#lib/components/Pagination.svelte';
+	import Pagination from '#lib/components/(app)/Pagination.svelte';
+	import SearchMan from '#lib/components/SearchMan.svelte';
 	import { Brand } from '#lib/components/ui';
 	import { highlightParts } from '#lib/highlight.js';
 	import type { PageData } from './$types';
@@ -25,20 +26,13 @@
 				<p>共 {data.total.toLocaleString('zh-CN')} 位诗人</p>
 			</div>
 		</div>
-		<form method="GET" class="filter-form">
-			{#if data.dynastyId}
-				<input type="hidden" name="dynasty" value={data.dynastyId} />
-			{/if}
-			<input
-				class="field"
-				type="search"
-				name="keyword"
-				placeholder="搜索诗人姓名…"
-				value={data.keyword}
-				aria-label="搜索诗人"
-			/>
-			<button class="btn btn-primary" type="submit">搜索</button>
-		</form>
+		<SearchMan
+			action="/author"
+			params={{ dynasty: data.dynastyId }}
+			keyword={data.keyword}
+			placeholder="搜索诗人姓名…"
+			compact
+		/>
 	</div>
 	<div class="container dynasty-filter">
 		<a href="/author" class={{ active: !data.dynastyId }}>全部</a>
@@ -121,12 +115,6 @@
 		font-family: var(--font-sans);
 		font-size: 13px;
 		color: var(--ink-faint);
-	}
-
-	.filter-form {
-		display: flex;
-		gap: 8px;
-		width: min(100%, 360px);
 	}
 
 	.dynasty-filter {
@@ -240,10 +228,6 @@
 	@media (max-width: 600px) {
 		.toolbar {
 			padding-top: 20px;
-		}
-
-		.filter-form {
-			width: 100%;
 		}
 	}
 </style>

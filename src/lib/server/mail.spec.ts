@@ -106,19 +106,19 @@ describe('邮件模板', () => {
 		expect(mail.html).not.toContain('<b>&"');
 	});
 
-	it('找回密码邮件同时包含一次性链接、6 位验证码与有效期', () => {
+	it('找回密码邮件包含一次性链接与有效期', () => {
 		const mail = buildPasswordResetMail({
 			name: '杜甫',
 			origin: 'https://shici.example.com',
 			token: 'tok_en+1',
-			code: '012345',
 			ttlHours: 24
 		});
 		expect(mail.subject).toContain('找回密码');
 		expect(mail.text).toContain('https://shici.example.com/reset-password?token=tok_en%2B1');
-		expect(mail.text).toContain('012345');
 		expect(mail.text).toContain('24 小时');
-		expect(mail.html).toContain('012345');
+		expect(mail.html).toContain('https://shici.example.com/reset-password?token=tok_en%2B1');
+		expect(mail.text).not.toContain('验证码');
+		expect(mail.html).not.toContain('验证码');
 	});
 });
 

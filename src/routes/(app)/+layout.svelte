@@ -9,6 +9,7 @@
 
 	let { data, children }: LayoutProps = $props();
 	let menuOpen = $state(false);
+	const siteTitle = $derived(data.env.TITLE);
 
 	let activeDynasty = $derived(/^\/(\d+)(?:\/|$)/.exec(page.url.pathname)?.[1] ?? null);
 
@@ -20,37 +21,34 @@
 </script>
 
 <svelte:head>
-	<title>{page.data.title ?? '中华诗词网'} · 中华诗词网</title>
+	<title>{page.data.title ?? siteTitle} · {siteTitle}</title>
 </svelte:head>
 
 <div class="site-shell">
 	<header class="site-header">
 		<div class="container header-inner">
-			<a href="/" class="brand" aria-label="中华诗词网首页">
-				<Brand text="诗" solid />
-				<span class="brand-text">
-					<strong>中华诗词网</strong>
-					<small>SHICI · 宣纸墨韵</small>
-				</span>
+			<a href="/" class="brand-link" aria-label="{siteTitle}首页">
+				<Brand text="诗" solid trailing={siteTitle} />
 			</a>
 
-			<nav class="desktop-nav" aria-label="朝代导航">
+			<nav class="desktop-nav" aria-label="主导航">
 				<a href="/" class={{ active: page.url.pathname === '/' }}>首页</a>
 				{#each data.dynasties as dynasty (dynasty.id)}
 					<a href="/{dynasty.id}" class={{ active: activeDynasty === String(dynasty.id) }}>
 						{dynasty.name}
 					</a>
 				{/each}
-				<a href="/author" class={{ active: page.url.pathname.startsWith('/author') }}> 诗人 </a>
 			</nav>
 
 			<div class="header-actions">
 				<ThemeToggle />
 				{#if data.user}
-					<UserBar user={data.user} />
+					<UserBar user={data.user} showAdminLink />
 				{:else}
-					<a href="/signup" class="account-link" title="注册新账号">注册</a>
-					<a href="/login" class="account-link">登录</a>
+					<div class="auth-actions">
+						<a href="/signup" class="auth-btn auth-btn-ghost" title="注册新账号">注册</a>
+						<a href="/login" class="auth-btn auth-btn-primary" title="登录账号">登录</a>
+					</div>
 				{/if}
 				<button
 					type="button"
@@ -78,8 +76,7 @@
 		></button>
 		<nav class="mobile-drawer" aria-label="移动端导航">
 			<div class="drawer-title">
-				<Brand text="诗" size="sm" />
-				<span>朝代与栏目</span>
+				<Brand text="诗" size="sm" trailing="朝代与栏目" />
 			</div>
 			<ul>
 				<li>
@@ -93,11 +90,6 @@
 						</a>
 					</li>
 				{/each}
-				<li>
-					<a href="/author" class={{ active: page.url.pathname.startsWith('/author') }}>
-						诗人名录
-					</a>
-				</li>
 				<li>
 					<a href="/settings" class={{ active: page.url.pathname === '/settings' }}>站点设置</a>
 				</li>
@@ -120,19 +112,15 @@
 	<footer class="site-footer">
 		<div class="container footer-inner">
 			<div class="footer-brand">
-				<Brand text="诗" size="sm" />
-				<div>
-					<strong>中华诗词网</strong>
-					<p>
-						收录上至先秦、下至当代，共 {data.postCount.toLocaleString('zh-CN')} 首诗词、{data.authorCount.toLocaleString(
-							'zh-CN'
-						)} 位诗人。
-					</p>
-				</div>
+				<Brand text="诗" size="sm" trailing={siteTitle} />
+				<p>
+					收录上至先秦、下至当代，共 {data.postCount.toLocaleString('zh-CN')} 首诗词、{data.authorCount.toLocaleString(
+						'zh-CN'
+					)} 位诗人。
+				</p>
 			</div>
 			<div class="footer-links">
 				<a href="/">首页</a>
-				<a href="/author">诗人</a>
 				<a href="/settings">站点设置</a>
 				<a href="/search/title?keyword=明月">名句寻诗</a>
 				<a href="https://github.com/namesfang/shici" rel="noreferrer" target="_blank">源代码</a>
@@ -172,32 +160,12 @@
 		gap: 24px;
 	}
 
-	.brand {
-		display: inline-flex;
-		align-items: center;
-		gap: 11px;
+	.brand-link {
 		flex: none;
 	}
 
-	.brand-text {
-		display: flex;
-		flex-direction: column;
-		line-height: 1.2;
-	}
-
-	.brand-text strong {
+	.brand-link :global(.brand-title) {
 		font-size: 19px;
-		font-weight: 700;
-		letter-spacing: 0.08em;
-		color: var(--ink);
-	}
-
-	.brand-text small {
-		font-family: var(--font-sans);
-		font-size: 10px;
-		letter-spacing: 0.18em;
-		color: var(--ink-faint);
-		margin-top: 3px;
 	}
 
 	.desktop-nav {
@@ -252,23 +220,75 @@
 		flex: none;
 	}
 
-	.account-link {
+	.auth-actions {
 		display: inline-flex;
 		align-items: center;
-		padding: 7px 11px;
-		font-family: var(--font-sans);
-		font-size: 13px;
-		color: var(--ink-soft);
-		border: 1px solid var(--line);
-		border-radius: var(--radius);
-		transition:
-			color 0.2s,
-			border-color 0.2s;
+		gap: 6px;
 	}
 
-	.account-link:hover {
+	.auth-btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		height: 32px;
+		padding: 0 12px;
+		border: 1px solid transparent;
+		border-radius: var(--radius);
+		font-family: var(--font-sans);
+		font-size: 12px;
+		font-weight: 500;
+		line-height: 1;
+		letter-spacing: 0.1em;
+		text-indent: 0.1em;
+		white-space: nowrap;
+		transition:
+			color 0.2s,
+			background-color 0.2s,
+			border-color 0.2s,
+			box-shadow 0.2s,
+			transform 0.15s;
+	}
+
+	.auth-btn:focus-visible {
+		outline: none;
+		box-shadow: 0 0 0 3px var(--cinnabar-glow);
+	}
+
+	.auth-btn:active {
+		transform: translateY(1px);
+	}
+
+	/* 注册：宣纸描边，低干扰入口 */
+	.auth-btn-ghost {
+		color: var(--ink-soft);
+		background: transparent;
+		border-color: var(--line);
+	}
+
+	.auth-btn-ghost:hover {
 		color: var(--cinnabar);
 		border-color: var(--cinnabar);
+		background: var(--cinnabar-wash);
+	}
+
+	/* 登录：朱砂实印，主操作 */
+	.auth-btn-primary {
+		color: var(--ink-inverse);
+		background: var(--cinnabar);
+		border-color: var(--cinnabar);
+		box-shadow: 0 2px 8px color-mix(in srgb, var(--cinnabar) 26%, transparent);
+	}
+
+	.auth-btn-primary:hover {
+		background: var(--cinnabar-deep);
+		border-color: var(--cinnabar-deep);
+		box-shadow: 0 4px 14px color-mix(in srgb, var(--cinnabar) 34%, transparent);
+		transform: translateY(-1px);
+	}
+
+	.auth-btn-primary:active {
+		transform: translateY(0);
+		box-shadow: none;
 	}
 
 	.menu-btn {
@@ -351,17 +371,16 @@
 
 	.footer-brand {
 		display: flex;
+		flex-direction: column;
 		align-items: flex-start;
-		gap: 12px;
+		gap: 8px;
 	}
 
-	.footer-brand strong {
+	.footer-brand :global(.brand-title) {
 		font-size: 16px;
-		letter-spacing: 0.08em;
 	}
 
 	.footer-brand p {
-		margin-top: 4px;
 		font-family: var(--font-sans);
 		font-size: 13px;
 		color: var(--ink-soft);
@@ -403,8 +422,15 @@
 	}
 
 	@media (max-width: 600px) {
-		.account-link {
-			padding: 7px 9px;
+		.auth-actions {
+			gap: 4px;
+		}
+
+		.auth-btn {
+			height: 30px;
+			padding: 0 9px;
+			letter-spacing: 0.04em;
+			text-indent: 0.04em;
 		}
 	}
 </style>

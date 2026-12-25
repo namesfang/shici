@@ -9,6 +9,9 @@
 	--ui-color-primary-active: #0958d9;
 	--ui-color-primary-bg: #e6f4ff;
 
+	--ui-color-success: #52c41a;
+	--ui-color-success-bg: #f6ffed;
+
 	--ui-color-error: #ff4d4f;
 	--ui-color-error-hover: #ff7875;
 	--ui-color-error-bg: #fff2f0;
@@ -53,6 +56,9 @@
 	--ui-color-primary-hover: #3c89e8;
 	--ui-color-primary-active: #1352a9;
 	--ui-color-primary-bg: #111b26;
+
+	--ui-color-success: #49aa19;
+	--ui-color-success-bg: #162312;
 
 	--ui-color-error: #ff4d4f;
 	--ui-color-error-hover: #ff7875;

@@ -1,5 +1,5 @@
 /* ============================================================
-   中华诗词网 · 后管端「案牍」布局
+   站点 · 后管端「案牍」布局
    与前台长卷区分：左侧墨色导航栏 + 顶部工具条 + 数据表格
    ============================================================ */
 
@@ -72,19 +72,10 @@
 	background: #a8342a;
 }
 
-.adm-sidebar-brand strong {
-	display: block;
+.adm-sidebar-brand .brand-title {
+	color: inherit;
 	font-size: 16px;
 	letter-spacing: 0.1em;
-	line-height: 1.3;
-}
-
-.adm-sidebar-brand small {
-	display: block;
-	font-family: var(--font-sans);
-	font-size: 10px;
-	letter-spacing: 0.16em;
-	color: var(--adm-sidebar-muted);
 }
 
 .adm-nav {
@@ -367,6 +358,17 @@
 	font-size: 12px;
 }
 
+.adm-btn-ghost {
+	border-color: transparent;
+	background: transparent;
+}
+
+.adm-btn-ghost:hover {
+	border-color: transparent;
+	background: var(--cinnabar-wash);
+	color: var(--cinnabar);
+}
+
 /* ---------- 表格 ---------- */
 .adm-table-wrap {
 	width: 100%;
@@ -497,29 +499,90 @@
 }
 
 /* ---------- 表单 ---------- */
+.adm-form {
+	--ui-color-primary: var(--cinnabar);
+	--ui-color-primary-hover: var(--cinnabar-deep);
+	--ui-color-primary-active: var(--cinnabar-deep);
+	--ui-color-primary-bg: var(--cinnabar-glow);
+	--ui-color-error: var(--cinnabar);
+	--ui-color-error-hover: var(--cinnabar-deep);
+	--ui-color-error-bg: var(--cinnabar-glow);
+	--ui-color-text: var(--ink);
+	--ui-color-text-secondary: var(--ink-soft);
+	--ui-color-text-tertiary: var(--ink-faint);
+	--ui-color-text-inverse: var(--ink-inverse);
+	--ui-color-bg: var(--paper-raised);
+	--ui-color-bg-hover: var(--cinnabar-wash);
+	--ui-color-border: var(--line);
+	--ui-color-split: var(--line-soft);
+	--ui-radius: var(--radius);
+	--ui-font: var(--font-sans);
+	--ui-font-size: 14px;
+}
+
 .adm-form-grid {
 	display: grid;
 	grid-template-columns: repeat(2, minmax(0, 1fr));
 	gap: 14px;
 }
 
-.adm-field {
-	display: flex;
-	flex-direction: column;
-	gap: 6px;
-	font-family: var(--font-sans);
+.adm-form .adm-form-grid .ui-form-item {
+	margin-bottom: 0;
+}
+
+.adm-form .adm-form-grid .ui-form-item.adm-field-full {
+	grid-column: 1 / -1;
+}
+
+.adm-form .adm-form-grid .ui-form-item-label {
 	font-size: 12px;
 	color: var(--ink-soft);
 }
 
-.adm-field.full {
-	grid-column: 1 / -1;
+.adm-textarea {
+	width: 100%;
+	min-height: 92px;
+	padding: 8px 11px;
+	border: 1px solid var(--ui-color-border);
+	border-radius: var(--ui-radius);
+	background: var(--ui-color-bg);
+	color: var(--ui-color-text);
+	font-family: var(--ui-font);
+	font-size: var(--ui-font-size);
+	line-height: 1.6;
+	resize: vertical;
+	box-sizing: border-box;
+	outline: none;
+	transition:
+		border-color var(--ui-motion),
+		box-shadow var(--ui-motion);
 }
 
-.adm-field textarea.field {
-	min-height: 92px;
-	resize: vertical;
-	line-height: 1.6;
+.adm-textarea::placeholder {
+	color: var(--ui-color-text-tertiary);
+}
+
+.adm-textarea:hover {
+	border-color: var(--ui-color-primary-hover);
+}
+
+.adm-textarea:focus {
+	border-color: var(--ui-color-primary);
+	box-shadow: 0 0 0 2px var(--ui-color-primary-bg);
+}
+
+.adm-textarea:read-only {
+	background: var(--ui-color-fill);
+	cursor: not-allowed;
+}
+
+.adm-form .ui-form-item.is-error .adm-textarea {
+	border-color: var(--ui-color-error);
+}
+
+.adm-form .ui-form-item.is-error .adm-textarea:focus {
+	border-color: var(--ui-color-error-hover);
+	box-shadow: 0 0 0 2px var(--ui-color-error-bg);
 }
 
 .adm-form-actions {
@@ -533,23 +596,6 @@
 	font-family: var(--font-sans);
 	font-size: 12px;
 	color: var(--ink-faint);
-}
-
-.adm-flash {
-	margin-bottom: 16px;
-	padding: 10px 14px;
-	border-radius: var(--radius);
-	border: 1px solid var(--jade);
-	background: var(--jade-wash);
-	color: var(--jade);
-	font-family: var(--font-sans);
-	font-size: 13px;
-}
-
-.adm-flash.error {
-	border-color: var(--cinnabar);
-	background: var(--cinnabar-wash);
-	color: var(--cinnabar-deep);
 }
 
 /* ---------- 图表 ---------- */
@@ -605,36 +651,6 @@
 	font-family: var(--font-sans);
 	font-size: 12px;
 	color: var(--ink-faint);
-}
-
-.adm-pager-links {
-	display: flex;
-	align-items: center;
-	gap: 6px;
-}
-
-.adm-pager-links a,
-.adm-pager-links span {
-	min-width: 30px;
-	height: 30px;
-	padding: 0 8px;
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	border: 1px solid var(--line);
-	border-radius: var(--radius);
-	color: var(--ink-soft);
-}
-
-.adm-pager-links a:hover {
-	border-color: var(--cinnabar);
-	color: var(--cinnabar);
-}
-
-.adm-pager-links .current {
-	background: var(--cinnabar);
-	border-color: var(--cinnabar);
-	color: var(--ink-inverse);
 }
 
 /* ---------- 响应式 ---------- */

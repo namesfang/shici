@@ -1,5 +1,6 @@
 <script lang="ts">
-	import Dropdown, { type DropdownItem } from './ui/Dropdown.svelte';
+	import Dropdown from './ui/Dropdown.svelte';
+	import type { DropdownItem } from './ui/dropdown.js';
 
 	export interface UserBarUser {
 		name: string;
@@ -7,27 +8,37 @@
 	}
 
 	const defaultItems: DropdownItem[] = [
-		{ label: '个人资料', href: '/account/profile' },
-		{ label: '修改密码', href: '/account/password' },
-		{ label: '退出', href: '/logout', post: true, danger: true }
+		{ label: '个人资料', href: '/adm/my/profile' },
+		{ label: '修改密码', href: '/adm/my/passwd' },
+		{ label: '退出', href: '/adm/my/logout', post: true, danger: true }
 	];
 
 	let {
 		user,
 		align = 'end',
-		items = defaultItems
+		items = defaultItems,
+		showAdminLink = false
 	}: {
 		user: UserBarUser;
 		align?: 'start' | 'end';
 		/** 自定义菜单项，默认提供个人资料、修改密码与退出 */
 		items?: DropdownItem[];
+		/** 是否将用户信息（插槽内容）包裹为前往后管端的链接 */
+		showAdminLink?: boolean;
 	} = $props();
 
 	let displayName = $derived(user.nick?.trim() || user.name);
 	let avatarLetter = $derived((Array.from(user.name.trim())[0] ?? '诗').toUpperCase());
+
+	let menuItems: DropdownItem[] = $derived(items ?? defaultItems);
 </script>
 
-<Dropdown {items} {align} label="账号菜单">
+<Dropdown
+	items={menuItems}
+	{align}
+	label="账号菜单"
+	triggerHref={showAdminLink ? '/adm' : undefined}
+>
 	<span class="user-bar-avatar" aria-hidden="true">{avatarLetter}</span>
 	<span class="user-bar-name">{displayName}</span>
 </Dropdown>

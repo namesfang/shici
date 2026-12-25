@@ -1,5 +1,9 @@
 import type { PageServerLoad } from './$types';
+import { decodeConfigValue } from '#lib/components/(adm)/config-param.js';
 import { repositories } from '#lib/server/repository/index.js';
+
+/** 首页升级告示配置键，内容为空时不展示 */
+const SITE_NOTICE_CONFIG_KEY = 'site_notice';
 
 /** 名句拾遗：按 weight 取已上架名句，文本来自 content 的 [start_id, end_id] 区间 */
 async function getQuoteHighlights(limit = 8) {
@@ -51,17 +55,19 @@ async function getQuoteHighlights(limit = 8) {
 	});
 }
 
-/** 首页：按日期确定性挑选一批「今日读诗」+ 热门诗词 + 朝代概览 */
+/** 首页：按日期确定性挑选一批「今日读诗」+ 热门诗词 + 朝代概览 + 升级告示 */
 async function getHomeData() {
-	const [dynasties, authorCount, postCount, featured, popular, forms, quotes] = await Promise.all([
-		repositories.dynasty.listOrdered(),
-		repositories.author.count(),
-		repositories.post.count(),
-		repositories.post.listFirst(40),
-		repositories.post.listPopular(8),
-		repositories.form.listOrdered(),
-		getQuoteHighlights()
-	]);
+	const [dynasties, authorCount, postCount, featured, popular, forms, quotes, noticeRow] =
+		await Promise.all([
+			repositories.dynasty.listOrdered(),
+			repositories.author.count(),
+			repositories.post.count(),
+			repositories.post.listFirst(40),
+			repositories.post.listPopular(8),
+			repositories.form.listOrdered(),
+			getQuoteHighlights(),
+			repositories.configuration.findEnabledValueByKey(SITE_NOTICE_CONFIG_KEY)
+		]);
 
 	const dayIndex = Math.floor(Date.now() / 86_400_000) % Math.max(featured.length, 1);
 	const pick = featured.slice(dayIndex % Math.max(featured.length - 4, 1));
@@ -90,9 +96,10 @@ async function getHomeData() {
 		authorCount,
 		postCount,
 		today: todayPosts.map((p) => ({ ...p, excerpt: firstLine.get(p.id) ?? '' })),
-		popular: popularWithAuthor.sort((a, b) => b.visited - a.visited),
+		popular: popularWithAuthor.sort((a, b) => b.visitCount - a.visitCount),
 		forms,
-		quotes
+		quotes,
+		notice: decodeConfigValue(noticeRow?.value).trim()
 	};
 }
 

@@ -1,5 +1,6 @@
 import type { LayoutServerLoad } from './$types';
-import { isConfigValueHidden, parseConfigParam } from '#lib/config-param.js';
+import * as publicEnv from '$app/env/public';
+import { isConfigValueHidden, parseConfigParam } from '#lib/components/(adm)/config-param.js';
 import { getSessionUser } from '#lib/server/auth.js';
 import { repositories } from '#lib/server/repository/index.js';
 
@@ -33,7 +34,9 @@ async function getLayoutData() {
 		authorCount,
 		postCount,
 		dict: dictMap,
-		control
+		control,
+		// 注入全部公共环境变量（src/env.ts 中 public: true 的项）
+		env: { ...publicEnv }
 	};
 }
 

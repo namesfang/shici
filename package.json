@@ -20,7 +20,8 @@
 		"test:unit": "vitest",
 		"test": "pnpm run test:unit --run && pnpm run test:e2e",
 		"test:e2e": "playwright install && playwright test",
-		"migrate": "pnpm prisma contract emit && pnpm prisma migration plan --name init && pnpm prisma db migrate"
+		"migrate": "pnpm prisma contract emit && pnpm prisma migration plan --name init && pnpm prisma db migrate",
+		"deploy:pack": "node scripts/build-deploy.mjs"
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",

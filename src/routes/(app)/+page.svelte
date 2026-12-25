@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { Brand } from '#lib/components/ui';
-	import SearchBox from '#lib/components/SearchBox.svelte';
+	import SearchMan from '#lib/components/SearchMan.svelte';
+	import SiteNotice from '#lib/components/(app)/SiteNotice.svelte';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
@@ -9,9 +10,16 @@
 <svelte:head>
 	<meta
 		name="description"
-		content="中华诗词网收录 {data.postCount} 首诗词、{data.authorCount} 位诗人，按朝代、诗人、诗句检索，免费开放阅读。"
+		content="{data.env
+			.TITLE}收录 {data.postCount} 首诗词、{data.authorCount} 位诗人，按朝代、诗人、诗句检索，免费开放阅读。"
 	/>
 </svelte:head>
+
+{#if data.notice}
+	<div class="container notice-wrap">
+		<SiteNotice text={data.notice} />
+	</div>
+{/if}
 
 <section class="hero">
 	<div class="container hero-inner">
@@ -27,7 +35,7 @@
 			不必远求，且在此处，与古人共一轮明月。
 		</p>
 		<div class="hero-search">
-			<SearchBox />
+			<SearchMan />
 		</div>
 		<div class="hero-quick">
 			<span>试试搜索</span>
@@ -118,7 +126,7 @@
 {/if}
 
 {#if data.popular.length}
-	<section class="section container">
+	<section class="section container popular-section">
 		<div class="section-head">
 			<div>
 				<p class="eyebrow">传世名篇</p>
@@ -126,7 +134,7 @@
 			</div>
 			<a href="/search/title?keyword=明月">更多诗题 →</a>
 		</div>
-		<ul class="popular-list">
+		<ul>
 			{#each data.popular as poem, i (poem.id)}
 				<li>
 					<a href="/{poem.dynastyId}/{poem.id}">
@@ -161,6 +169,10 @@
 </div>
 
 <style>
+	.notice-wrap {
+		margin-top: 24px;
+	}
+
 	.hero {
 		padding: 76px 0 64px;
 		text-align: center;
@@ -423,25 +435,23 @@
 		color: var(--cinnabar);
 	}
 
-	.popular-list {
+	.popular-section ul {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: 0 36px;
-		border-top: 1px solid var(--line);
 	}
 
-	.popular-list li a {
+	.popular-section li a {
 		display: flex;
 		align-items: baseline;
 		gap: 14px;
 		padding: 13px 4px;
-		border-bottom: 1px solid var(--line-soft);
 		transition:
 			padding-left 0.2s,
 			color 0.2s;
 	}
 
-	.popular-list li a:hover {
+	.popular-section li a:hover {
 		padding-left: 10px;
 		color: var(--cinnabar);
 	}
@@ -504,6 +514,10 @@
 	}
 
 	@media (max-width: 720px) {
+		.notice-wrap {
+			margin-top: 16px;
+		}
+
 		.hero {
 			padding: 52px 0 40px;
 		}
@@ -527,7 +541,7 @@
 			padding: 14px 12px;
 		}
 
-		.popular-list {
+		.popular-section ul {
 			grid-template-columns: 1fr;
 		}
 

@@ -32,6 +32,10 @@
       "model": "Form",
       "namespace": "unbound"
     },
+    "menu": {
+      "model": "Menu",
+      "namespace": "unbound"
+    },
     "password_reset_token": {
       "model": "PasswordResetToken",
       "namespace": "unbound"
@@ -56,12 +60,12 @@
       "model": "User",
       "namespace": "unbound"
     },
-    "user_credential": {
-      "model": "UserCredential",
+    "user_collection": {
+      "model": "UserCollection",
       "namespace": "unbound"
     },
-    "user_favorite": {
-      "model": "UserFavorite",
+    "user_credential": {
+      "model": "UserCredential",
       "namespace": "unbound"
     },
     "user_group": {
@@ -145,7 +149,7 @@
                   "kind": "scalar"
                 }
               },
-              "visited": {
+              "visitCount": {
                 "nullable": false,
                 "type": {
                   "codecId": "sqlite/integer@1",
@@ -218,8 +222,8 @@
                 "updatedAt": {
                   "column": "updated_at"
                 },
-                "visited": {
-                  "column": "visited"
+                "visitCount": {
+                  "column": "visit_count"
                 }
               },
               "namespaceId": "unbound",
@@ -401,6 +405,13 @@
                   "codecId": "sqlite/integer@1",
                   "kind": "scalar"
                 }
+              },
+              "visitCount": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
               }
             },
             "relations": {
@@ -461,6 +472,9 @@
                 },
                 "postId": {
                   "column": "post_id"
+                },
+                "visitCount": {
+                  "column": "visit_count"
                 }
               },
               "namespaceId": "unbound",
@@ -801,13 +815,6 @@
                   "codecId": "sqlite/text@1",
                   "kind": "scalar"
                 }
-              },
-              "visited": {
-                "nullable": false,
-                "type": {
-                  "codecId": "sqlite/integer@1",
-                  "kind": "scalar"
-                }
               }
             },
             "relations": {
@@ -834,31 +841,147 @@
                 },
                 "name": {
                   "column": "name"
-                },
-                "visited": {
-                  "column": "visited"
                 }
               },
               "namespaceId": "unbound",
               "table": "form"
             }
           },
-          "PasswordResetToken": {
+          "Menu": {
             "fields": {
-              "attempts": {
+              "disabled": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/integer@1",
+                  "codecId": "sqlite/boolean@1",
                   "kind": "scalar"
                 }
               },
-              "codeHash": {
+              "hint": {
                 "nullable": false,
                 "type": {
                   "codecId": "sqlite/text@1",
                   "kind": "scalar"
                 }
               },
+              "href": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "icon": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
+              "isCommon": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/boolean@1",
+                  "kind": "scalar"
+                }
+              },
+              "label": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "orderNumber": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
+              "parentId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "children": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "parentId"
+                  ]
+                },
+                "to": {
+                  "model": "Menu",
+                  "namespace": "unbound"
+                }
+              },
+              "parent": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "parentId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Menu",
+                  "namespace": "unbound"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "disabled": {
+                  "column": "disabled"
+                },
+                "hint": {
+                  "column": "hint"
+                },
+                "href": {
+                  "column": "href"
+                },
+                "icon": {
+                  "column": "icon"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "isCommon": {
+                  "column": "is_common"
+                },
+                "label": {
+                  "column": "label"
+                },
+                "orderNumber": {
+                  "column": "order_number"
+                },
+                "parentId": {
+                  "column": "parent_id"
+                }
+              },
+              "namespaceId": "unbound",
+              "table": "menu"
+            }
+          },
+          "PasswordResetToken": {
+            "fields": {
               "createdAt": {
                 "nullable": false,
                 "type": {
@@ -929,12 +1052,6 @@
             },
             "storage": {
               "fields": {
-                "attempts": {
-                  "column": "attempts"
-                },
-                "codeHash": {
-                  "column": "code_hash"
-                },
                 "createdAt": {
                   "column": "created_at"
                 },
@@ -998,13 +1115,6 @@
                   "kind": "scalar"
                 }
               },
-              "tags": {
-                "nullable": false,
-                "type": {
-                  "codecId": "sqlite/text@1",
-                  "kind": "scalar"
-                }
-              },
               "title": {
                 "nullable": false,
                 "type": {
@@ -1019,7 +1129,7 @@
                   "kind": "scalar"
                 }
               },
-              "visited": {
+              "visitCount": {
                 "nullable": false,
                 "type": {
                   "codecId": "sqlite/integer@1",
@@ -1090,21 +1200,6 @@
                   "namespace": "unbound"
                 }
               },
-              "favorites": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "postId"
-                  ]
-                },
-                "to": {
-                  "model": "UserFavorite",
-                  "namespace": "unbound"
-                }
-              },
               "form": {
                 "cardinality": "N:1",
                 "nullable": false,
@@ -1169,17 +1264,14 @@
                 "id": {
                   "column": "id"
                 },
-                "tags": {
-                  "column": "tags"
-                },
                 "title": {
                   "column": "title"
                 },
                 "updatedAt": {
                   "column": "updated_at"
                 },
-                "visited": {
-                  "column": "visited"
+                "visitCount": {
+                  "column": "visit_count"
                 }
               },
               "namespaceId": "unbound",
@@ -1520,6 +1612,21 @@
               }
             },
             "relations": {
+              "collections": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
+                },
+                "to": {
+                  "model": "UserCollection",
+                  "namespace": "unbound"
+                }
+              },
               "corrections": {
                 "cardinality": "1:N",
                 "on": {
@@ -1548,21 +1655,6 @@
                 },
                 "to": {
                   "model": "UserCredential",
-                  "namespace": "unbound"
-                }
-              },
-              "favorites": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "userId"
-                  ]
-                },
-                "to": {
-                  "model": "UserFavorite",
                   "namespace": "unbound"
                 }
               },
@@ -1626,6 +1718,84 @@
               "table": "user"
             }
           },
+          "UserCollection": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/datetime@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
+              "linkId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
+              "type": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
+              "userId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "user": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "unbound"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "linkId": {
+                  "column": "link_id"
+                },
+                "type": {
+                  "column": "type"
+                },
+                "userId": {
+                  "column": "user_id"
+                }
+              },
+              "namespaceId": "unbound",
+              "table": "user_collection"
+            }
+          },
           "UserCredential": {
             "fields": {
               "hash": {
@@ -1682,90 +1852,6 @@
               },
               "namespaceId": "unbound",
               "table": "user_credential"
-            }
-          },
-          "UserFavorite": {
-            "fields": {
-              "createdAt": {
-                "nullable": false,
-                "type": {
-                  "codecId": "sqlite/datetime@1",
-                  "kind": "scalar"
-                }
-              },
-              "id": {
-                "nullable": false,
-                "type": {
-                  "codecId": "sqlite/integer@1",
-                  "kind": "scalar"
-                }
-              },
-              "postId": {
-                "nullable": false,
-                "type": {
-                  "codecId": "sqlite/integer@1",
-                  "kind": "scalar"
-                }
-              },
-              "userId": {
-                "nullable": false,
-                "type": {
-                  "codecId": "sqlite/integer@1",
-                  "kind": "scalar"
-                }
-              }
-            },
-            "relations": {
-              "post": {
-                "cardinality": "N:1",
-                "nullable": false,
-                "on": {
-                  "localFields": [
-                    "postId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
-                },
-                "to": {
-                  "model": "Post",
-                  "namespace": "unbound"
-                }
-              },
-              "user": {
-                "cardinality": "N:1",
-                "nullable": false,
-                "on": {
-                  "localFields": [
-                    "userId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
-                },
-                "to": {
-                  "model": "User",
-                  "namespace": "unbound"
-                }
-              }
-            },
-            "storage": {
-              "fields": {
-                "createdAt": {
-                  "column": "created_at"
-                },
-                "id": {
-                  "column": "id"
-                },
-                "postId": {
-                  "column": "post_id"
-                },
-                "userId": {
-                  "column": "user_id"
-                }
-              },
-              "namespaceId": "unbound",
-              "table": "user_favorite"
             }
           },
           "UserGroup": {
@@ -1942,7 +2028,7 @@
                   },
                   "nullable": true
                 },
-                "visited": {
+                "visit_count": {
                   "codecId": "sqlite/integer@1",
                   "dataType": "sqlite/integer",
                   "default": {
@@ -2001,10 +2087,10 @@
                 },
                 {
                   "columns": [
-                    "visited"
+                    "visit_count"
                   ],
-                  "name": "author_visited_idx_8dd6ac19",
-                  "prefix": "author_visited_idx",
+                  "name": "author_visit_count_idx_c84d87f5",
+                  "prefix": "author_visit_count_idx",
                   "unique": false
                 }
               ],
@@ -2182,6 +2268,15 @@
                 "post_id": {
                   "codecId": "sqlite/integer@1",
                   "dataType": "sqlite/integer",
+                  "nullable": false
+                },
+                "visit_count": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "default": {
+                    "kind": "literal",
+                    "value": "0"
+                  },
                   "nullable": false
                 }
               },
@@ -2544,25 +2639,139 @@
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
                   "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "menu": {
+              "columns": {
+                "disabled": {
+                  "codecId": "sqlite/boolean@1",
+                  "dataType": "sqlite/boolean",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
                 },
-                "visited": {
+                "hint": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": ""
+                  },
+                  "nullable": false
+                },
+                "href": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": ""
+                  },
+                  "nullable": false
+                },
+                "icon": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": ""
+                  },
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "is_common": {
+                  "codecId": "sqlite/boolean@1",
+                  "dataType": "sqlite/boolean",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
+                "label": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "order_number": {
                   "codecId": "sqlite/integer@1",
                   "dataType": "sqlite/integer",
                   "default": {
                     "kind": "literal",
-                    "value": "0"
+                    "value": "99"
                   },
                   "nullable": false
+                },
+                "parent_id": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "nullable": true
                 }
               },
-              "foreignKeys": [],
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "menu_parent_id_idx_ab33b399"
+                  },
+                  "source": {
+                    "columns": [
+                      "parent_id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "menu"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "menu"
+                  }
+                }
+              ],
               "indexes": [
                 {
                   "columns": [
-                    "visited"
+                    "disabled",
+                    "order_number"
                   ],
-                  "name": "form_visited_idx_8dd6ac19",
-                  "prefix": "form_visited_idx",
+                  "name": "menu_disabled_order_number_idx_e1085c94",
+                  "prefix": "menu_disabled_order_number_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "parent_id"
+                  ],
+                  "name": "menu_parent_id_idx_ab33b399",
+                  "prefix": "menu_parent_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "parent_id",
+                    "order_number"
+                  ],
+                  "name": "menu_parent_id_order_number_idx_60c701e2",
+                  "prefix": "menu_parent_id_order_number_idx",
                   "unique": false
                 }
               ],
@@ -2575,20 +2784,6 @@
             },
             "password_reset_token": {
               "columns": {
-                "attempts": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
-                  "default": {
-                    "kind": "literal",
-                    "value": "0"
-                  },
-                  "nullable": false
-                },
-                "code_hash": {
-                  "codecId": "sqlite/text@1",
-                  "dataType": "sqlite/text",
-                  "nullable": false
-                },
                 "created_at": {
                   "codecId": "sqlite/datetime@1",
                   "dataType": "sqlite/datetime",
@@ -2662,14 +2857,6 @@
               "indexes": [
                 {
                   "columns": [
-                    "code_hash"
-                  ],
-                  "name": "password_reset_token_code_hash_idx_5f625c53",
-                  "prefix": "password_reset_token_code_hash_idx",
-                  "unique": false
-                },
-                {
-                  "columns": [
                     "user_id"
                   ],
                   "name": "password_reset_token_user_id_idx_6c952402",
@@ -2734,15 +2921,6 @@
                   },
                   "nullable": false
                 },
-                "tags": {
-                  "codecId": "sqlite/text@1",
-                  "dataType": "sqlite/text",
-                  "default": {
-                    "kind": "literal",
-                    "value": ""
-                  },
-                  "nullable": false
-                },
                 "title": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
@@ -2757,7 +2935,7 @@
                   },
                   "nullable": true
                 },
-                "visited": {
+                "visit_count": {
                   "codecId": "sqlite/integer@1",
                   "dataType": "sqlite/integer",
                   "default": {
@@ -2864,10 +3042,10 @@
                 {
                   "columns": [
                     "dynasty_id",
-                    "visited"
+                    "visit_count"
                   ],
-                  "name": "post_dynasty_id_visited_idx_728cd0ba",
-                  "prefix": "post_dynasty_id_visited_idx",
+                  "name": "post_dynasty_id_visit_count_idx_b4a83766",
+                  "prefix": "post_dynasty_id_visit_count_idx",
                   "unique": false
                 },
                 {
@@ -2881,18 +3059,18 @@
                 {
                   "columns": [
                     "form_id",
-                    "visited"
+                    "visit_count"
                   ],
-                  "name": "post_form_id_visited_idx_a7acde82",
-                  "prefix": "post_form_id_visited_idx",
+                  "name": "post_form_id_visit_count_idx_825d45ff",
+                  "prefix": "post_form_id_visit_count_idx",
                   "unique": false
                 },
                 {
                   "columns": [
-                    "visited"
+                    "visit_count"
                   ],
-                  "name": "post_visited_idx_8dd6ac19",
-                  "prefix": "post_visited_idx",
+                  "name": "post_visit_count_idx_c84d87f5",
+                  "prefix": "post_visit_count_idx",
                   "unique": false
                 }
               ],
@@ -3329,6 +3507,101 @@
               },
               "uniques": []
             },
+            "user_collection": {
+              "columns": {
+                "created_at": {
+                  "codecId": "sqlite/datetime@1",
+                  "dataType": "sqlite/datetime",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "link_id": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "nullable": false
+                },
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "default": {
+                    "kind": "literal",
+                    "value": "2"
+                  },
+                  "nullable": false
+                },
+                "user_id": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "user_collection_user_id_idx_6c952402"
+                  },
+                  "source": {
+                    "columns": [
+                      "user_id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "user_collection"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "user"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "type",
+                    "link_id"
+                  ],
+                  "name": "user_collection_type_link_id_idx_caabe4b5",
+                  "prefix": "user_collection_type_link_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "user_id"
+                  ],
+                  "name": "user_collection_user_id_idx_6c952402",
+                  "prefix": "user_collection_user_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "user_id",
+                    "type",
+                    "link_id"
+                  ]
+                }
+              ]
+            },
             "user_credential": {
               "columns": {
                 "hash": {
@@ -3385,118 +3658,6 @@
                 {
                   "columns": [
                     "user_id"
-                  ]
-                }
-              ]
-            },
-            "user_favorite": {
-              "columns": {
-                "created_at": {
-                  "codecId": "sqlite/datetime@1",
-                  "dataType": "sqlite/datetime",
-                  "default": {
-                    "expression": "now()",
-                    "kind": "function"
-                  },
-                  "nullable": false
-                },
-                "id": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
-                  "default": {
-                    "expression": "autoincrement()",
-                    "kind": "function"
-                  },
-                  "nullable": false
-                },
-                "post_id": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
-                  "nullable": false
-                },
-                "user_id": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
-                  "nullable": false
-                }
-              },
-              "foreignKeys": [
-                {
-                  "index": {
-                    "name": "user_favorite_post_id_idx_865a6df2"
-                  },
-                  "source": {
-                    "columns": [
-                      "post_id"
-                    ],
-                    "namespaceId": "unbound",
-                    "tableName": "user_favorite"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "unbound",
-                    "tableName": "post"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "user_favorite_user_id_idx_6c952402"
-                  },
-                  "source": {
-                    "columns": [
-                      "user_id"
-                    ],
-                    "namespaceId": "unbound",
-                    "tableName": "user_favorite"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "unbound",
-                    "tableName": "user"
-                  }
-                }
-              ],
-              "indexes": [
-                {
-                  "columns": [
-                    "post_id"
-                  ],
-                  "name": "user_favorite_post_id_idx_865a6df2",
-                  "prefix": "user_favorite_post_id_idx",
-                  "unique": false
-                },
-                {
-                  "columns": [
-                    "post_id",
-                    "user_id"
-                  ],
-                  "name": "user_favorite_post_id_user_id_idx_a7f77bd6",
-                  "prefix": "user_favorite_post_id_user_id_idx",
-                  "unique": false
-                },
-                {
-                  "columns": [
-                    "user_id"
-                  ],
-                  "name": "user_favorite_user_id_idx_6c952402",
-                  "prefix": "user_favorite_user_id_idx",
-                  "unique": false
-                }
-              ],
-              "primaryKey": {
-                "columns": [
-                  "id"
-                ]
-              },
-              "uniques": [
-                {
-                  "columns": [
-                    "user_id",
-                    "post_id"
                   ]
                 }
               ]
@@ -3565,7 +3726,7 @@
         "id": "unbound"
       }
     },
-    "storageHash": "9aeb7ab6fb70e3d9afcf5525c3267f1c3100488e7117f5d694e69fc17ae808ee"
+    "storageHash": "ecae5a1a3f8d13c34f64c8832afa28d4488aac76f47e8ad1b62762037f078376"
   },
   "execution": {
     "executionHash": "15b57245dfa1b3f06ab325ff0945e42f05a844f39e9df2ceda37823d1e5f9f3e",

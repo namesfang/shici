@@ -1,29 +1,23 @@
-import { createHash, randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { hashPassword } from './auth.js';
-import { isValidEmail, normalizeEmail } from './mail.js';
+import { isValidEmail } from './mail.js';
 import { repositories, transaction } from './repository/index.js';
 
 /** 重置凭据有效期配置键（单位：小时），未配置或非法时回退 24 小时 */
 export const RESET_TTL_CONFIG_KEY = 'password_reset_ttl_hours';
 export const DEFAULT_RESET_TTL_HOURS = 24;
-export const RESET_CODE_LENGTH = 6;
 /** 同一账号两次发送重置邮件的冷却时间 */
 export const RESET_RESEND_COOLDOWN_MS = 60 * 1000;
-/** 6 位验证码允许的最大错误次数，超过后凭据作废 */
-export const RESET_MAX_ATTEMPTS = 5;
 
 export const INVALID_RESET_LINK_MESSAGE = '重置链接无效或已过期，请重新申请';
-export const INVALID_RESET_CODE_MESSAGE = '验证码不正确或已过期，请重新获取';
 
 export interface ResetSecrets {
 	token: string;
-	code: string;
 	tokenHash: string;
-	codeHash: string;
 }
 
 export type IssueResetResult =
-	| { ok: true; token: string; code: string; ttlHours: number }
+	| { ok: true; token: string; ttlHours: number }
 	| { ok: false; reason: 'disabled' | 'no-email' | 'throttled' };
 
 export type ResetResult = { ok: true } | { ok: false; message: string };
@@ -77,22 +71,10 @@ export function hashResetSecret(secret: string): string {
 	return createHash('sha256').update(secret).digest('hex');
 }
 
-function safeEqual(a: string, b: string): boolean {
-	const x = Buffer.from(a);
-	const y = Buffer.from(b);
-	return x.length === y.length && timingSafeEqual(x, y);
-}
-
-/** 生成一次性重置链接令牌与 6 位数字验证码（只返回哈希入库） */
+/** 生成一次性重置链接令牌（只返回哈希入库） */
 export function generateResetSecrets(): ResetSecrets {
 	const token = randomBytes(32).toString('base64url');
-	const code = String(randomInt(0, 10 ** RESET_CODE_LENGTH)).padStart(RESET_CODE_LENGTH, '0');
-	return {
-		token,
-		code,
-		tokenHash: hashResetSecret(token),
-		codeHash: hashResetSecret(code)
-	};
+	return { token, tokenHash: hashResetSecret(token) };
 }
 
 /** 为账号签发重置凭据；同账号 60 秒内重复申请会被节流，旧凭据全部作废 */
@@ -111,15 +93,14 @@ export async function issuePasswordReset(user: {
 	}
 
 	const ttlHours = await getResetTtlHours();
-	const { token, code, tokenHash, codeHash } = generateResetSecrets();
+	const { token, tokenHash } = generateResetSecrets();
 	await repositories.passwordResetToken.deleteByUserId(user.id);
 	await repositories.passwordResetToken.create({
 		userId: user.id,
 		tokenHash,
-		codeHash,
 		expiresAt: new Date(Date.now() + ttlHours * 60 * 60 * 1000)
 	});
-	return { ok: true, token, code, ttlHours };
+	return { ok: true, token, ttlHours };
 }
 
 /** 通过邮件里的一次性链接重置密码 */
@@ -146,40 +127,5 @@ export async function resetPasswordByToken(
 		return true;
 	});
 	if (!ok) return { ok: false, message: INVALID_RESET_LINK_MESSAGE };
-	return { ok: true };
-}
-
-/** 通过 6 位验证码直接重置密码 */
-export async function resetPasswordByCode(
-	emailInput: string,
-	codeInput: string,
-	newPassword: string
-): Promise<ResetResult> {
-	const email = normalizeEmail(emailInput);
-	const code = codeInput.trim();
-	if (!isValidEmail(email) || !new RegExp(`^\\d{${RESET_CODE_LENGTH}}$`).test(code)) {
-		return { ok: false, message: INVALID_RESET_CODE_MESSAGE };
-	}
-	const user = await repositories.user.findAuthByEmail(email);
-	if (!user || user.disabled) return { ok: false, message: INVALID_RESET_CODE_MESSAGE };
-
-	const row = await repositories.passwordResetToken.findLatestUnusedByUserId(user.id);
-	if (
-		!row ||
-		new Date(row.expiresAt).getTime() <= Date.now() ||
-		row.attempts >= RESET_MAX_ATTEMPTS
-	) {
-		return { ok: false, message: INVALID_RESET_CODE_MESSAGE };
-	}
-	if (!safeEqual(hashResetSecret(code), row.codeHash)) {
-		await repositories.passwordResetToken.incrementAttempts(row.id);
-		return { ok: false, message: INVALID_RESET_CODE_MESSAGE };
-	}
-
-	const passwordHash = hashPassword(newPassword);
-	await transaction(async (tx) => {
-		await tx.userCredential.upsertHash(user.id, passwordHash);
-		await tx.passwordResetToken.markUsed(row.id);
-	});
 	return { ok: true };
 }

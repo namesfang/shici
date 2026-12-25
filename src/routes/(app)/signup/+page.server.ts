@@ -1,13 +1,12 @@
 import { timingSafeEqual } from 'node:crypto';
 import { fail, redirect, type Cookies } from '@sveltejs/kit';
-import bcrypt from 'bcryptjs';
 import { z } from 'zod';
 import type { Actions, PageServerLoad } from './$types';
-import { hashPassword, hmac, setCredentialHash, setSessionCookie } from '#lib/server/auth.js';
+import { hashPassword, hmac, setSessionCookie } from '#lib/server/auth.js';
 import { repositories, transaction } from '#lib/server/repository/index.js';
 import { CODE_LENGTH, TTL, createCaptcha } from '#lib/server/captcha.js';
 import { parseForm, str } from '#lib/server/form.js';
-import { parseConfigSwitch } from '#lib/config-param.js';
+import { parseConfigSwitch } from '#lib/components/(adm)/config-param.js';
 import {
 	isValidEmail,
 	normalizeEmail,
@@ -18,7 +17,6 @@ import {
 const signupFormSchema = z.object({
 	name: str,
 	password: str,
-	oldPassword: str,
 	email: str,
 	captcha: str,
 	captchaToken: str
@@ -27,7 +25,7 @@ const signupFormSchema = z.object({
 const USERNAME_PATTERN = /^[\w\u4e00-\u9fa5.-]{2,32}$/;
 const credentialsSchema = z.object({
 	name: z.string().regex(USERNAME_PATTERN, '账号需为 2–32 位中英文、数字、下划线、点或连字符'),
-	password: z.string().min(6, '密码长度需为 6–72 位').max(72, '密码长度需为 6–72 位')
+	password: z.string().min(1, '请输入密码')
 });
 
 const FAIL_COOKIE = 'shici_signup_fail';
@@ -112,27 +110,6 @@ function verifyCaptcha(token: string | undefined, input: string): boolean {
 	return safeEqual(hmac(`${answer}|${exp}`), signature);
 }
 
-/**
- * 历史用户（线上旧库）的原密码加密方式：bcrypt.hashSync(text, 5)。
- * 注册时用于按旧规则生成哈希，以便与历史数据比对。
- */
-function hashLegacyPassword(text: string): string {
-	return bcrypt.hashSync(text, 5);
-}
-
-/** 校验历史用户填写的原密码是否与库中旧哈希一致 */
-function verifyLegacyPassword(text: string, hash: string): boolean {
-	if (!text || !hash) return false;
-	try {
-		// 兼容旧实现直接以 hashSync(text, 5) 结果做字符串比对的情形
-		if (hashLegacyPassword(text) === hash) return true;
-		// 标准 bcrypt 比对，可正确识别 $2b$05$ 等 cost=5 的历史哈希
-		return bcrypt.compareSync(text, hash);
-	} catch {
-		return false;
-	}
-}
-
 export const load: PageServerLoad = async ({ cookies }) => {
 	const requireCaptcha = captchaRequired(cookies);
 	return {
@@ -149,20 +126,19 @@ export const actions: Actions = {
 		const formEmail = typeof parsed.raw.email === 'string' ? parsed.raw.email.trim() : '';
 		// 任何一次失败都会记录首次失败时间，并下发新验证码：
 		// 首次提交不要求验证码，第 1 次提交失败后开始要求/显示。
-		const failure = (status: number, message: string, needOldPassword = false) => {
+		const failure = (status: number, message: string) => {
 			markSignupFailure(cookies);
 			return fail(status, {
 				name: formName,
 				email: formEmail,
 				message,
 				requireCaptcha: true,
-				needOldPassword,
 				captcha: createCaptcha()
 			});
 		};
 		if (!parsed.ok) return failure(400, parsed.message);
 
-		const { name, password, oldPassword, captcha, captchaToken: token } = parsed.data;
+		const { name, password, captcha, captchaToken: token } = parsed.data;
 		const email = normalizeEmail(parsed.data.email);
 		if (captchaRequired(cookies) && !verifyCaptcha(token, captcha)) {
 			return failure(400, '验证码不正确或已过期，请重新输入');
@@ -179,11 +155,12 @@ export const actions: Actions = {
 			return failure(400, '邮箱格式不正确');
 		}
 
-		// 仅取必要字段：线上历史库 user.created_at 为 13 位毫秒字符串，
-		// Prisma 8 sqlite/datetime@1 无法解码，读取会报错。
-		const existing = await repositories.user.findSignupByName(name);
+		const existing = await repositories.user.findIdByName(name);
+		if (existing) {
+			return failure(400, '该账号已被注册，请直接登录或更换账号');
+		}
 		const emailOwner = email ? await repositories.user.findIdByEmail(email) : null;
-		if (emailOwner && emailOwner.id !== existing?.id) {
+		if (emailOwner) {
 			return failure(400, '该邮箱已被其他账号使用');
 		}
 		const origin = resolveSiteOrigin(url.origin);
@@ -191,29 +168,6 @@ export const actions: Actions = {
 			if (!email) return;
 			void sendRegistrationNotice({ to: email, name: accountName, origin }).catch(() => {});
 		};
-
-		if (existing) {
-			if (existing.disabled) return failure(403, '该账号已被冻结，请联系管理员');
-			// 历史用户认领：原密码按 bcrypt hashSync(text, 5) 的历史规则校验
-			if (!oldPassword) {
-				return failure(400, '该账号为历史用户，请填写原密码完成注册', true);
-			}
-			const credential = await repositories.userCredential.findHashByUserId(existing.id);
-			if (!credential || !verifyLegacyPassword(oldPassword, credential.hash)) {
-				return failure(400, '原密码不正确', true);
-			}
-			await setCredentialHash(existing.id, hashPassword(password));
-			if (email) {
-				await repositories.user
-					.query()
-					.where((u) => u.id.eq(existing.id))
-					.updateAll({ email });
-			}
-			clearSignupFailure(cookies);
-			setSessionCookie(cookies, existing.id);
-			notifyRegistration(existing.id, name);
-			redirect(303, '/adm');
-		}
 
 		const passwordHash = hashPassword(password);
 		await transaction(async (tx) => {

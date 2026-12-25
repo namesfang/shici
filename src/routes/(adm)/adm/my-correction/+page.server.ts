@@ -2,7 +2,7 @@ import { fail } from '@sveltejs/kit';
 import { z } from 'zod';
 import type { Actions, PageServerLoad } from './$types';
 import { paging, requireLogin } from '#lib/server/admin.js';
-import { int, parseForm, requiredStr } from '#lib/server/form.js';
+import { int, parseForm } from '#lib/server/form.js';
 import { repositories } from '#lib/server/repository/index.js';
 
 export const load: PageServerLoad = async ({ cookies, url }) => {
@@ -23,29 +23,6 @@ export const load: PageServerLoad = async ({ cookies, url }) => {
 };
 
 export const actions: Actions = {
-	create: async ({ request, cookies, url }) => {
-		const user = await requireLogin(cookies, url.pathname);
-		const parsed = await parseForm(
-			request,
-			z.object({
-				postId: int().refine((n) => n >= 1, '请填写诗词 ID 与纠错内容'),
-				type: int(2),
-				content: requiredStr('请填写诗词 ID 与纠错内容')
-			})
-		);
-		if (!parsed.ok) return fail(400, { message: parsed.message });
-		const { postId, type, content } = parsed.data;
-		const post = await repositories.post.findById(postId);
-		if (!post) return fail(404, { message: '诗词不存在' });
-		await repositories.correction.create({
-			postId,
-			type,
-			content,
-			userId: user.id,
-			processed: false
-		});
-		return { message: '纠错已提交，等待管理员处理' };
-	},
 	delete: async ({ request, cookies, url }) => {
 		const user = await requireLogin(cookies, url.pathname);
 		const parsed = await parseForm(request, z.object({ id: int() }));

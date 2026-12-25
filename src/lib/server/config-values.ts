@@ -7,7 +7,7 @@ import {
 	parseDefaultPasswordHash,
 	type ConfigOption,
 	type ConfigParam
-} from '../config-param.js';
+} from '../components/(adm)/config-param.js';
 import { hashPassword } from './auth.js';
 import { repositories } from './repository/index.js';
 

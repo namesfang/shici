@@ -26,8 +26,8 @@ const initSchema = z
 				path: ['name']
 			});
 		}
-		if (v.password.length < 6 || v.password.length > 72) {
-			ctx.addIssue({ code: 'custom', message: '密码长度需为 6–72 位', path: ['password'] });
+		if (!v.password) {
+			ctx.addIssue({ code: 'custom', message: '请输入密码', path: ['password'] });
 		}
 		if (v.password !== v.confirmPassword) {
 			ctx.addIssue({

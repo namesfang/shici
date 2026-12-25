@@ -7,13 +7,14 @@ import { CorrectionRepository } from './correction.repository.js';
 import { DictRepository } from './dict.repository.js';
 import { DynastyRepository } from './dynasty.repository.js';
 import { FormRepository } from './form.repository.js';
+import { MenuRepository } from './menu.repository.js';
 import { PasswordResetTokenRepository } from './password-reset-token.repository.js';
 import { PostRepository } from './post.repository.js';
 import { PostTagRepository } from './post-tag.repository.js';
 import { QuoteRepository } from './quote.repository.js';
 import { TagRepository } from './tag.repository.js';
 import { UserCredentialRepository } from './user-credential.repository.js';
-import { UserFavoriteRepository } from './user-favorite.repository.js';
+import { UserCollectionRepository } from './user-collection.repository.js';
 import { UserGroupRepository } from './user-group.repository.js';
 import { UserRepository } from './user.repository.js';
 import type { Orm } from './types.js';
@@ -28,17 +29,23 @@ export {
 	DictRepository,
 	DynastyRepository,
 	FormRepository,
+	MenuRepository,
 	PasswordResetTokenRepository,
 	PostRepository,
 	PostTagRepository,
 	QuoteRepository,
 	TagRepository,
 	UserCredentialRepository,
-	UserFavoriteRepository,
+	UserCollectionRepository,
 	UserGroupRepository,
 	UserRepository
 };
 export type { AuthorPageQuery } from './author.repository.js';
+export {
+	COLLECTION_TYPE_AUTHOR,
+	COLLECTION_TYPE_POST,
+	collectionTypeFromOption
+} from './user-collection.repository.js';
 export type { ContentPageQuery } from './content.repository.js';
 export type { CorrectionPageQuery } from './correction.repository.js';
 export type { PostAdminPageQuery, PostDynastyPageQuery } from './post.repository.js';
@@ -50,6 +57,7 @@ export function createRepositories(orm: Orm = db.orm) {
 		dynasty: new DynastyRepository(orm),
 		author: new AuthorRepository(orm),
 		form: new FormRepository(orm),
+		menu: new MenuRepository(orm),
 		post: new PostRepository(orm),
 		content: new ContentRepository(orm),
 		quote: new QuoteRepository(orm),
@@ -59,7 +67,7 @@ export function createRepositories(orm: Orm = db.orm) {
 		user: new UserRepository(orm),
 		userCredential: new UserCredentialRepository(orm),
 		passwordResetToken: new PasswordResetTokenRepository(orm),
-		userFavorite: new UserFavoriteRepository(orm),
+		userCollection: new UserCollectionRepository(orm),
 		correction: new CorrectionRepository(orm),
 		dict: new DictRepository(orm),
 		configuration: new ConfigurationRepository(orm)

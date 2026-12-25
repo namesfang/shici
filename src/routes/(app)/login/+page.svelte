@@ -1,58 +1,117 @@
 <script lang="ts">
-	import { enhanceAttach } from '#lib/enhance-attach.js';
-	import { Brand, Button, Input } from '#lib/components/ui';
+	import { untrack } from 'svelte';
+	import { applyAction, deserialize } from '$app/forms';
+	import {
+		Button,
+		Field,
+		Form,
+		Input,
+		inject,
+		useFormMessage,
+		type FormInstance,
+		type FormModel,
+		type FormRules
+	} from '#lib/components/ui';
 	import type { ActionData, PageData } from './$types';
 
+	interface LoginModel extends FormModel {
+		name: string;
+		password: string;
+	}
+
 	let { data, form }: { data: PageData; form: ActionData } = $props();
+	useFormMessage(() => form?.message, { isOk: () => false });
+	const message = inject();
+
+	let formRef: FormInstance | undefined = $state();
+	let submitting = $state(false);
+	let model = $state<LoginModel>({
+		name: untrack(() => form?.name ?? ''),
+		password: ''
+	});
+
+	const rules: FormRules = {
+		name: { required: true, message: '请输入账号' },
+		password: { required: true, message: '请输入密码' }
+	};
+
+	async function handleSubmit(values: FormModel) {
+		if (submitting) return;
+		submitting = true;
+		try {
+			const body = new FormData();
+			for (const [key, value] of Object.entries(values)) {
+				if (typeof value === 'string') body.set(key, value);
+			}
+			body.set('redirectTo', data.redirectTo);
+			const response = await fetch('?', {
+				method: 'POST',
+				body,
+				headers: { 'x-sveltekit-action': 'true' }
+			});
+			const result = deserialize(await response.text());
+			await applyAction(result);
+			if (result.type === 'failure') formRef?.clearValidate();
+		} catch {
+			message.fail('网络异常，请稍后重试');
+		} finally {
+			submitting = false;
+		}
+	}
 </script>
 
 <svelte:head>
-	<title>登录 · 中华诗词网</title>
+	<title>登录 · {data.env.TITLE}</title>
 </svelte:head>
 
 <div class="container login-wrap">
-	<form method="POST" {@attach enhanceAttach} class="login-card paper-card">
-		<input type="hidden" name="redirectTo" value={data.redirectTo} />
-		<div class="login-seal"><Brand text="印" solid /></div>
-		<p class="eyebrow">中华诗词网</p>
+	<div class="login-card paper-card">
 		<h1>登录书房</h1>
-		<p class="intro">登录后即可进入后管端、收藏喜欢的诗词、提交勘误</p>
+		<p class="intro"></p>
 
-		<label class="field-group">
-			<span>账号</span>
-			<Input
-				size="large"
-				name="name"
-				value={form?.name ?? ''}
-				autocomplete="username"
-				placeholder="请输入账号"
-				required
-			/>
-		</label>
-		<label class="field-group">
-			<span>密码</span>
-			<Input
-				password
-				size="large"
-				name="password"
-				autocomplete="current-password"
-				placeholder="请输入密码"
-				required
-			/>
-		</label>
+		<div class="login-form">
+			<Form
+				bind:this={formRef}
+				bind:model
+				{rules}
+				labelPosition="top"
+				scrollToError
+				onsubmit={handleSubmit}
+			>
+				<Field name="name" label="账号">
+					<Input
+						size="large"
+						name="name"
+						bind:value={model.name}
+						autocomplete="username"
+						placeholder="请输入账号"
+					/>
+				</Field>
 
-		{#if form?.message}
-			<p class="notice" role="alert">{form.message}</p>
-		{/if}
+				<Field name="password" label="密码">
+					<Input
+						password
+						size="large"
+						name="password"
+						bind:value={model.password}
+						autocomplete="current-password"
+						placeholder="请输入密码"
+					/>
+				</Field>
 
-		<div class="submit-row">
-			<Button type="primary" htmlType="submit" size="large" block>登录</Button>
+				<div class="submit-row">
+					<Button type="primary" htmlType="submit" size="large" block loading={submitting}>
+						登录
+					</Button>
+				</div>
+			</Form>
 		</div>
+
 		<p class="footnote">
 			还没有账号？<a href="/signup">注册入册</a> · <a href="/forgot-password">忘记密码</a> · 返回
 			<a href="/">首页</a> 继续读诗
 		</p>
-	</form>
+	</div>
 </div>
 
 <style>
@@ -66,6 +125,9 @@
 		--ui-color-primary: var(--cinnabar);
 		--ui-color-primary-hover: var(--cinnabar-deep);
 		--ui-color-primary-bg: var(--cinnabar-glow);
+		--ui-color-error: var(--cinnabar);
+		--ui-color-error-hover: var(--cinnabar-deep);
+		--ui-color-error-bg: var(--cinnabar-glow);
 		--ui-color-text: var(--ink);
 		--ui-color-text-secondary: var(--ink-soft);
 		--ui-color-text-tertiary: var(--ink-faint);
@@ -87,54 +149,34 @@
 		box-shadow: none;
 	}
 
-	.login-seal {
-		display: flex;
-		justify-content: center;
-		margin-bottom: 18px;
-	}
-
 	.login-card h1 {
-		margin-top: 10px;
+		margin-top: 0;
 		font-size: 1.7rem;
 		letter-spacing: 0.12em;
 	}
 
 	.intro {
-		margin: 8px 0 28px;
+		margin: 8px 0 24px;
 		font-family: var(--font-sans);
 		font-size: 13px;
 		color: var(--ink-faint);
 	}
 
-	.field-group {
-		display: block;
+	.login-form {
 		text-align: left;
+	}
+
+	.login-form :global(.ui-form-item) {
 		margin-bottom: 16px;
 	}
 
-	.field-group span {
-		display: block;
-		margin-bottom: 6px;
-		font-family: var(--font-sans);
+	.login-form :global(.ui-form-item-label) {
 		font-size: 12px;
 		color: var(--ink-soft);
 	}
 
-	.notice {
-		margin: 0 0 16px;
-		padding: 10px 12px;
-		border: 1px solid var(--cinnabar);
-		border-radius: var(--radius);
-		background: var(--cinnabar-wash);
-		color: var(--cinnabar-deep);
-		font-family: var(--font-sans);
-		font-size: 12px;
-		line-height: 1.7;
-		text-align: left;
-	}
-
 	.submit-row {
-		margin-top: 6px;
+		margin-top: 20px;
 	}
 
 	.footnote {

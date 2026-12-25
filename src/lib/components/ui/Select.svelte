@@ -1,16 +1,6 @@
-<script module lang="ts">
-	export type SelectValue = string | number;
-	export type SelectOption = {
-		value: SelectValue;
-		label: string;
-		disabled?: boolean;
-	};
-	export type SelectSize = 'small' | 'middle' | 'large';
-	export type SelectStatus = 'error' | 'warning';
-</script>
-
 <script lang="ts">
 	import { ChevronDown, X } from '@lucide/svelte';
+	import type { SelectOption, SelectSize, SelectStatus, SelectValue } from './select.js';
 	import './ui.css';
 
 	let {

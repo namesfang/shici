@@ -1,126 +1,99 @@
 <script lang="ts">
-	import { enhanceAttach } from '#lib/enhance-attach.js';
-	import { Brand } from '#lib/components/ui';
-	import type { ActionData } from './$types';
+	import { applyAction, deserialize } from '$app/forms';
+	import {
+		Button,
+		Field,
+		Form,
+		Input,
+		inject,
+		useFormMessage,
+		type FormInstance,
+		type FormModel,
+		type FormRules
+	} from '#lib/components/ui';
+	import type { ActionData, PageData } from './$types';
 
-	type FormState = {
-		email?: string;
-		requestMessage?: string;
-		requestOk?: boolean;
-		resetMessage?: string;
-		resetEmail?: string;
-		resetCode?: string;
-		resetDone?: boolean;
+	interface ForgotModel extends FormModel {
+		email: string;
+	}
+
+	let { data, form }: { data: PageData; form: ActionData } = $props();
+	useFormMessage(() => form?.requestMessage, { isOk: () => false });
+	const message = inject();
+
+	let formRef: FormInstance | undefined = $state();
+	let submitting = $state(false);
+	let model = $state<ForgotModel>({ email: '' });
+
+	const rules: FormRules = {
+		email: [
+			{ required: true, message: '请输入注册邮箱' },
+			{ type: 'email', message: '请输入正确的邮箱地址' },
+			{ max: 254, message: '邮箱长度不能超过 254 个字符' }
+		]
 	};
 
-	let { form }: { form: ActionData } = $props();
-	let state = $derived((form ?? {}) as FormState);
-	let sentEmail = $derived(state.email ?? state.resetEmail ?? '');
+	async function handleSubmit(values: FormModel) {
+		if (submitting) return;
+		submitting = true;
+		try {
+			const body = new FormData();
+			for (const [key, value] of Object.entries(values)) {
+				if (typeof value === 'string') body.set(key, value);
+			}
+			const response = await fetch('?/request', {
+				method: 'POST',
+				body,
+				headers: { 'x-sveltekit-action': 'true' }
+			});
+			const result = deserialize(await response.text());
+			await applyAction(result);
+			if (result.type === 'failure') formRef?.clearValidate();
+		} catch {
+			message.fail('网络异常，请稍后重试');
+		} finally {
+			submitting = false;
+		}
+	}
 </script>
 
 <svelte:head>
-	<title>找回密码 · 中华诗词网</title>
+	<title>找回密码 · {data.env.TITLE}</title>
 </svelte:head>
 
 <div class="container forgot-wrap">
 	<div class="forgot-card paper-card">
-		<div class="forgot-seal"><Brand text="寻" solid /></div>
-		<p class="eyebrow">中华诗词网</p>
 		<h1>找回密码</h1>
 		<p class="intro">通过注册时填写的邮箱重置账号密码</p>
 
-		{#if state.resetDone}
-			<p class="notice success" role="status">{state.resetMessage}</p>
-			<a class="btn btn-primary submit" href="/login">前往登录</a>
-		{:else}
-			<section class="panel">
-				<h2>发送重置邮件</h2>
-				<form method="POST" action="?/request" {@attach enhanceAttach}>
-					<label class="field-group">
-						<span>注册邮箱</span>
-						<input
-							class="field"
-							type="email"
-							name="email"
-							value={state.email ?? ''}
-							autocomplete="email"
-							inputmode="email"
-							maxlength="254"
-							placeholder="请输入注册时填写的邮箱"
-							required
-						/>
-					</label>
-					<button class="btn btn-primary block-btn" type="submit">发送重置邮件</button>
-				</form>
-				{#if state.requestMessage}
-					<p class={['notice', state.requestOk && 'success']} role="status">
-						{state.requestMessage}
-					</p>
-				{/if}
-			</section>
+		<div class="forgot-form">
+			<Form
+				bind:this={formRef}
+				bind:model
+				{rules}
+				labelPosition="top"
+				scrollToError
+				onsubmit={handleSubmit}
+			>
+				<Field name="email" label="注册邮箱">
+					<Input
+						size="large"
+						name="email"
+						bind:value={model.email}
+						autocomplete="email"
+						inputmode="email"
+						maxlength={254}
+						placeholder="请输入注册时填写的邮箱"
+					/>
+				</Field>
 
-			<div class="divider"><span>或使用邮件中的 6 位验证码直接重置</span></div>
-
-			<section class="panel">
-				<h2>验证码重置密码</h2>
-				<form method="POST" action="?/reset" {@attach enhanceAttach}>
-					<label class="field-group">
-						<span>注册邮箱</span>
-						<input
-							class="field"
-							type="email"
-							name="email"
-							value={sentEmail}
-							autocomplete="email"
-							inputmode="email"
-							maxlength="254"
-							placeholder="请输入注册时填写的邮箱"
-							required
-						/>
-					</label>
-					<label class="field-group">
-						<span>6 位验证码</span>
-						<input
-							class="field code-field"
-							type="text"
-							name="code"
-							value={state.resetCode ?? ''}
-							autocomplete="one-time-code"
-							inputmode="numeric"
-							maxlength="6"
-							placeholder="请输入邮件中的 6 位数字"
-							required
-						/>
-					</label>
-					<label class="field-group">
-						<span>新密码</span>
-						<input
-							class="field"
-							type="password"
-							name="password"
-							autocomplete="new-password"
-							placeholder="6–72 位"
-							required
-						/>
-					</label>
-					<label class="field-group">
-						<span>确认新密码</span>
-						<input
-							class="field"
-							type="password"
-							name="confirmPassword"
-							autocomplete="new-password"
-							placeholder="请再次输入新密码"
-							required
-						/>
-					</label>
-					<button class="btn btn-primary block-btn" type="submit">重置密码</button>
-				</form>
-				{#if state.resetMessage && !state.resetDone}
-					<p class="notice" role="alert">{state.resetMessage}</p>
-				{/if}
-			</section>
-		{/if}
+				<div class="submit-row">
+					<Button type="primary" htmlType="submit" size="large" block loading={submitting}>
+						发送重置邮件
+					</Button>
+				</div>
+			</Form>
+		</div>
 
 		<p class="footnote">
 			想起密码了？<a href="/login">前往登录</a> · 返回 <a href="/">首页</a> 继续读诗
@@ -136,19 +109,35 @@
 	}
 
 	.forgot-card {
+		--ui-color-primary: var(--cinnabar);
+		--ui-color-primary-hover: var(--cinnabar-deep);
+		--ui-color-primary-bg: var(--cinnabar-glow);
+		--ui-color-error: var(--cinnabar);
+		--ui-color-error-hover: var(--cinnabar-deep);
+		--ui-color-error-bg: var(--cinnabar-glow);
+		--ui-color-text: var(--ink);
+		--ui-color-text-secondary: var(--ink-soft);
+		--ui-color-text-tertiary: var(--ink-faint);
+		--ui-color-text-inverse: var(--ink-inverse);
+		--ui-color-bg: var(--paper-raised);
+		--ui-color-bg-hover: var(--cinnabar-wash);
+		--ui-color-border: var(--line);
+		--ui-radius: var(--radius);
+		--ui-font: var(--font-sans);
+		--ui-font-size: 15px;
+		--ui-control-height-lg: 44px;
+
 		width: min(100%, 440px);
 		padding: 40px 36px 32px;
 		text-align: center;
 	}
 
-	.forgot-seal {
-		display: flex;
-		justify-content: center;
-		margin-bottom: 18px;
+	.forgot-card :global(.ui-btn-primary) {
+		box-shadow: none;
 	}
 
 	.forgot-card h1 {
-		margin-top: 10px;
+		margin-top: 0;
 		font-size: 1.7rem;
 		letter-spacing: 0.12em;
 	}
@@ -160,81 +149,21 @@
 		color: var(--ink-faint);
 	}
 
-	.panel {
+	.forgot-form {
 		text-align: left;
 	}
 
-	.panel h2 {
-		margin: 0 0 12px;
-		font-family: var(--font-sans);
-		font-size: 13px;
-		font-weight: 600;
-		letter-spacing: 0.06em;
-		color: var(--ink-soft);
-	}
-
-	.divider {
-		display: flex;
-		align-items: center;
-		gap: 10px;
-		margin: 22px 0;
-		font-family: var(--font-sans);
-		font-size: 11px;
-		color: var(--ink-faint);
-	}
-
-	.divider::before,
-	.divider::after {
-		content: '';
-		flex: 1;
-		height: 1px;
-		background: var(--line);
-	}
-
-	.field-group {
-		display: block;
-		text-align: left;
+	.forgot-form :global(.ui-form-item) {
 		margin-bottom: 14px;
 	}
 
-	.field-group > span {
-		display: block;
-		margin-bottom: 6px;
-		font-family: var(--font-sans);
+	.forgot-form :global(.ui-form-item-label) {
 		font-size: 12px;
 		color: var(--ink-soft);
 	}
 
-	.code-field {
-		letter-spacing: 0.35em;
-		font-variant-numeric: tabular-nums;
-	}
-
-	.block-btn {
-		width: 100%;
+	.submit-row {
 		margin-top: 4px;
-		padding: 11px;
-		font-size: 14px;
-		text-align: center;
-	}
-
-	.notice {
-		margin: 12px 0 0;
-		padding: 10px 12px;
-		border: 1px solid var(--cinnabar);
-		border-radius: var(--radius);
-		background: var(--cinnabar-wash);
-		color: var(--cinnabar-deep);
-		font-family: var(--font-sans);
-		font-size: 12px;
-		line-height: 1.7;
-		text-align: left;
-	}
-
-	.notice.success {
-		border-color: var(--line);
-		background: var(--paper-raised);
-		color: var(--ink-soft);
 	}
 
 	.footnote {

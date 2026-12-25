@@ -1,14 +1,86 @@
 <script lang="ts">
-	import { enhanceAttach } from '#lib/enhance-attach.js';
+	import { tick, untrack } from 'svelte';
+	import { applyAction, deserialize } from '$app/forms';
+	import { refreshAll } from '$app/navigation';
 	import { page } from '$app/state';
-	import AdminForm from '#lib/components/AdminForm.svelte';
+	import { enhanceAttach } from '#lib/enhance-attach.js';
+	import {
+		Button,
+		Field,
+		Form,
+		Input,
+		inject,
+		useFormMessage,
+		type FormInstance,
+		type FormModel
+	} from '#lib/components/ui';
 	import type { ActionData, PageData } from './$types';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
-
+	useFormMessage(() => form?.message, {
+		isOk: (text) => !(text.includes('不能') || text.includes('请输入'))
+	});
+	const message = inject();
 	const editing = $derived(
 		data.items.find((item) => String(item.id) === page.url.searchParams.get('edit')) ?? null
 	);
+
+	interface DynastyModel extends FormModel {
+		name: string;
+	}
+
+	function buildModel(item: PageData['items'][number] | null): DynastyModel {
+		return { name: item?.name ?? '' };
+	}
+
+	let formRef: FormInstance | undefined = $state();
+	let submitting = $state(false);
+	let model = $state<DynastyModel>(buildModel(untrack(() => editing)));
+	let lastEditingId = untrack(() => editing?.id ?? null);
+
+	$effect(() => {
+		const id = editing?.id ?? null;
+		if (id === lastEditingId) return;
+		lastEditingId = id;
+		untrack(() => {
+			model = buildModel(editing);
+		});
+	});
+
+	async function handleSubmit(values: FormModel) {
+		if (submitting) return;
+		submitting = true;
+		try {
+			const body = new FormData();
+			if (editing) body.set('id', String(editing.id));
+			for (const [key, value] of Object.entries(values)) {
+				body.set(
+					key,
+					typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean'
+						? String(value)
+						: ''
+				);
+			}
+			const response = await fetch('?/save', {
+				method: 'POST',
+				body,
+				cache: 'no-store',
+				headers: { 'x-sveltekit-action': 'true' }
+			});
+			const result = deserialize(await response.text());
+			if (result.type === 'success') {
+				await refreshAll();
+				await tick();
+				model = buildModel(editing);
+				formRef?.clearValidate();
+			}
+			await applyAction(result);
+		} catch {
+			message.fail('网络异常，请稍后重试');
+		} finally {
+			submitting = false;
+		}
+	}
 </script>
 
 <div class="adm-page-head">
@@ -18,17 +90,6 @@
 	</div>
 </div>
 
-{#if form?.message}
-	<p
-		class={[
-			'adm-flash',
-			(form.message.includes('不能') || form.message.includes('请输入')) && 'error'
-		]}
-	>
-		{form.message}
-	</p>
-{/if}
-
 <div class="adm-card">
 	<div class="adm-card-title">
 		<span>{editing ? `编辑朝代 #${editing.id}` : '新增朝代'}</span>
@@ -36,14 +97,28 @@
 			<a href="/adm/dynasty" class="adm-hint">取消编辑</a>
 		{/if}
 	</div>
-	<AdminForm
+	<Form
+		bind:this={formRef}
+		bind:model
+		labelPosition="top"
+		scrollToError
+		method="POST"
 		action="?/save"
-		hidden={editing ? [{ name: 'id', value: editing.id }] : []}
-		fields={[
-			{ name: 'name', label: '朝代名称', value: editing?.name ?? '', required: true, full: true }
-		]}
-		submitLabel={editing ? '更新' : '新增'}
-	/>
+		class="adm-form"
+		onsubmit={handleSubmit}
+	>
+		{#if editing}<input type="hidden" name="id" value={editing.id} />{/if}
+		<div class="adm-form-grid">
+			<Field name="name" label="朝代名称" required class="adm-field-full">
+				<Input name="name" bind:value={model.name} />
+			</Field>
+		</div>
+		<div class="adm-form-actions">
+			<Button type="primary" htmlType="submit" loading={submitting}>
+				{editing ? '更新' : '新增'}
+			</Button>
+		</div>
+	</Form>
 </div>
 
 <div class="adm-card">

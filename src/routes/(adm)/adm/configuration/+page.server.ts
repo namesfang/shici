@@ -9,7 +9,7 @@ import {
 	parseConfigParam,
 	type ConfigOption,
 	type ConfigParam
-} from '#lib/config-param.js';
+} from '#lib/components/(adm)/config-param.js';
 import { encodeConfigInput, resolveConfigOptions } from '#lib/server/config-values.js';
 import { repositories } from '#lib/server/repository/index.js';
 

@@ -27,5 +27,8 @@ test-results
 node_modules/
 dist/
 
+# 部署打包产物
+/release/
+
 # WorkBuddy
 .workbuddy/

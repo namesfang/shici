@@ -1,9 +1,44 @@
 <script lang="ts">
-	import Pagination from '#lib/components/Pagination.svelte';
-	import { Brand } from '#lib/components/ui';
+	import { deserialize } from '$app/forms';
+	import { invalidateAll, goto } from '$app/navigation';
+	import { page } from '$app/state';
+	import { Heart } from '@lucide/svelte';
+	import Pagination from '#lib/components/(app)/Pagination.svelte';
+	import { Brand, Button, inject } from '#lib/components/ui';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
+	const message = inject();
+	let favoritePending = $state(false);
+
+	async function handleFavorite() {
+		if (favoritePending || !data.user) return;
+		favoritePending = true;
+		try {
+			const response = await fetch('?/favorite', {
+				method: 'POST',
+				body: new FormData(),
+				headers: { 'x-sveltekit-action': 'true' }
+			});
+			const result = deserialize(await response.text());
+			if (result.type === 'success') {
+				const msg = typeof result.data?.message === 'string' ? result.data.message : '';
+				message.ok(msg || '操作成功');
+				await invalidateAll();
+			} else if (result.type === 'failure') {
+				const msg = typeof result.data?.message === 'string' ? result.data.message : '';
+				message.fail(msg || '操作失败，请稍后重试');
+			} else if (result.type === 'redirect') {
+				await goto(result.location);
+			} else {
+				message.fail('操作失败，请稍后重试');
+			}
+		} catch {
+			message.fail('网络异常，请稍后重试');
+		} finally {
+			favoritePending = false;
+		}
+	}
 </script>
 
 <svelte:head>
@@ -38,6 +73,37 @@
 			{#if data.author.profiles}
 				<p class="bio">{data.author.profiles}</p>
 			{/if}
+			<div class="hero-actions">
+				{#if data.user}
+					<Button
+						shape="round"
+						type="text"
+						class={data.favorited ? 'is-active' : ''}
+						loading={favoritePending}
+						onclick={handleFavorite}
+						title={data.favorited ? '点击取消收藏' : '点击收藏'}
+						ariaLabel={data.favorited ? '取消收藏' : '收藏'}
+					>
+						{#snippet icon()}
+							<Heart size={17} strokeWidth={1.6} fill={data.favorited ? 'currentColor' : 'none'} />
+						{/snippet}
+						{data.favorited ? '已收藏' : '收藏'}
+						{data.favCount > 0 ? `(${data.favCount})` : ''}
+					</Button>
+				{:else}
+					<Button
+						shape="round"
+						href="/login?redirectTo={encodeURIComponent(page.url.pathname + page.url.search)}"
+						type="text"
+						title="登录后收藏"
+					>
+						{#snippet icon()}
+							<Heart size={17} strokeWidth={1.6} />
+						{/snippet}
+						收藏 {data.favCount > 0 ? `(${data.favCount})` : ''}
+					</Button>
+				{/if}
+			</div>
 		</div>
 	</section>
 
@@ -122,6 +188,23 @@
 		line-height: 2;
 		color: var(--ink-soft);
 		white-space: pre-wrap;
+	}
+
+	.hero-actions {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		margin-top: 16px;
+	}
+
+	.hero-actions :global(.ui-btn-text) {
+		color: var(--ink-soft);
+	}
+
+	.hero-actions :global(.ui-btn-text:hover:not(:disabled):not([aria-disabled='true'])),
+	.hero-actions :global(.ui-btn.is-active) {
+		color: var(--cinnabar);
+		background: var(--cinnabar-wash);
 	}
 
 	.works {

@@ -45,7 +45,7 @@ export const actions: Actions = {
 				pseudonym: str,
 				birth: str,
 				death: str,
-				visited: int(),
+				visitCount: int(),
 				profiles: str
 			})
 		);

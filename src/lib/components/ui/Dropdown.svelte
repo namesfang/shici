@@ -1,29 +1,19 @@
-<script module lang="ts">
-	export type DropdownItem = {
-		label: string;
-		/** 点击后跳转的地址；与 post 同时设置时以 POST 表单提交 */
-		href?: string;
-		/** 为 true 时渲染为 POST 表单（如退出登录），提交到 href */
-		post?: boolean;
-		/** 额外的点击回调，在跳转或关闭前触发 */
-		onclick?: (event: MouseEvent) => void;
-		/** 危险操作，悬停时以朱砂色强调 */
-		danger?: boolean;
-	};
-</script>
-
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import type { DropdownItem } from './dropdown.js';
 
 	let {
 		items,
 		label = '菜单',
 		align = 'end',
+		triggerHref,
 		children
 	}: {
 		items: DropdownItem[];
 		label?: string;
 		align?: 'start' | 'end';
+		/** 设置后触发器渲染为链接，点击跳转到该地址，悬停 / 方向键仍可展开菜单 */
+		triggerHref?: string;
 		children: Snippet;
 	} = $props();
 
@@ -32,7 +22,7 @@
 
 	let open = $state(false);
 	let root: HTMLDivElement | undefined = $state();
-	let triggerEl: HTMLButtonElement | undefined = $state();
+	let triggerEl: HTMLElement | undefined = $state();
 	let menuEl: HTMLDivElement | undefined = $state();
 	let timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -114,18 +104,32 @@
 	onpointerleave={handlePointerLeave}
 	onfocusout={handleFocusOut}
 >
-	<button
-		type="button"
-		class="dropdown-trigger"
-		bind:this={triggerEl}
-		aria-haspopup="menu"
-		aria-expanded={open}
-		aria-label={label}
-		onclick={toggle}
-		onkeydown={handleTriggerKeydown}
-	>
-		{@render children()}
-	</button>
+	{#if triggerHref}
+		<a
+			href={triggerHref}
+			class="dropdown-trigger"
+			bind:this={triggerEl}
+			aria-haspopup="menu"
+			aria-expanded={open}
+			aria-label={label}
+			onkeydown={handleTriggerKeydown}
+		>
+			{@render children()}
+		</a>
+	{:else}
+		<button
+			type="button"
+			class="dropdown-trigger"
+			bind:this={triggerEl}
+			aria-haspopup="menu"
+			aria-expanded={open}
+			aria-label={label}
+			onclick={toggle}
+			onkeydown={handleTriggerKeydown}
+		>
+			{@render children()}
+		</button>
+	{/if}
 
 	<div class="dropdown-menu" role="menu" aria-label={label} bind:this={menuEl} inert={!open}>
 		{#each items as item (item.label)}
@@ -184,6 +188,7 @@
 		border-radius: 999px;
 		background: var(--paper-raised);
 		color: var(--ink-soft);
+		text-decoration: none;
 		font-family: var(--font-sans);
 		font-size: 13px;
 		line-height: 1.4;

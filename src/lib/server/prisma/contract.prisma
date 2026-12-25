@@ -31,7 +31,7 @@ model Author {
   //
   death     String    @default("")
   // 访问量
-  visited   Int       @default(0)
+  visitCount Int      @default(0) @map("visit_count")
   // 简介
   profiles  String
   // 创建时间
@@ -44,7 +44,7 @@ model Author {
 
   @@index([dynastyId, fullname])
   @@index([fullname])
-  @@index([visited])
+  @@index([visitCount])
   @@map("author")
 }
 
@@ -52,10 +52,8 @@ model Author {
 model Form {
   id      Int    @id @default(autoincrement())
   name    String
-  visited Int    @default(0)
   posts   Post[]
 
-  @@index([visited])
   @@map("form")
 }
 
@@ -67,9 +65,8 @@ model Post {
   // 类型 五绝 七绝
   formId      Int            @map("form_id")
   title       String
-  tags        String         @default("")
-  // 查询次数
-  visited     Int            @default(0)
+  // 访问量
+  visitCount  Int            @default(0) @map("visit_count")
   // 创建时间
   createdAt   DateTime       @default(now()) @map("created_at")
   // 更新时间
@@ -77,7 +74,6 @@ model Post {
 
   contents    Content[]
   corrections Correction[]
-  favorites   UserFavorite[]
   postTags    PostTag[]
   quotes      Quote[]
 
@@ -87,9 +83,9 @@ model Post {
 
   @@index([dynastyId, title])
   @@index([authorId, title])
-  @@index([dynastyId, visited])
-  @@index([formId, visited])
-  @@index([visited])
+  @@index([dynastyId, visitCount])
+  @@index([formId, visitCount])
+  @@index([visitCount])
   @@map("post")
 }
 
@@ -98,6 +94,8 @@ model Content {
   id          Int     @id @default(autoincrement())
   postId      Int     @map("post_id")
   content     String
+  // 访问量
+  visitCount  Int     @default(0) @map("visit_count")
   post        Post    @relation(fields: [postId], references: [id])
   quoteStarts Quote[] @relation("QuoteStart")
   quoteEnds   Quote[] @relation("QuoteEnd")
@@ -126,7 +124,7 @@ model Quote {
   @@map("quote")
 }
 
-// 标签（新站按主题/意象浏览，替代 post.tags 逗号字符串）
+// 标签（按主题/意象浏览）
 model Tag {
   id       Int       @id @default(autoincrement())
   name     String
@@ -182,7 +180,7 @@ model User {
   // 创建时间
   createdAt   DateTime       @default(now()) @map("created_at")
 
-  favorites   UserFavorite[]
+  collections UserCollection[]
   corrections Correction[]
   credential  UserCredential?
   resetTokens PasswordResetToken[]
@@ -205,20 +203,16 @@ model UserCredential {
   @@map("user_credential")
 }
 
-// 密码重置令牌：一次性重置链接与 6 位验证码共用，库中只存哈希
+// 密码重置令牌：一次性重置链接，库中只存哈希
 model PasswordResetToken {
   id        Int       @id @default(autoincrement())
   userId    Int       @map("user_id")
   // 重置链接令牌的 SHA-256（hex）
   tokenHash String    @unique @map("token_hash")
-  // 6 位验证码的 SHA-256（hex）
-  codeHash  String    @map("code_hash")
   // 过期时间
   expiresAt DateTime  @map("expires_at")
   // 是否已使用/作废，一次性凭据
   used      Boolean   @default(false)
-  // 验证码错误次数，超过上限后作废
-  attempts  Int       @default(0)
   // 创建时间
   createdAt DateTime  @default(now()) @map("created_at")
   // 使用时间
@@ -227,23 +221,24 @@ model PasswordResetToken {
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, used])
-  @@index([codeHash])
   @@map("password_reset_token")
 }
 
 // 收藏夹
-model UserFavorite {
+model UserCollection {
   id        Int      @id @default(autoincrement())
   userId    Int      @map("user_id")
-  postId    Int      @map("post_id")
+  // 收藏对象 ID：type=1 为诗人 id，type=2 为诗词 id
+  linkId    Int      @map("link_id")
+  // 收藏类型 1 诗人 2 诗词
+  type      Int      @default(2)
   // 收藏时间
   createdAt DateTime @default(now()) @map("created_at")
   user      User     @relation(fields: [userId], references: [id])
-  post      Post     @relation(fields: [postId], references: [id])
 
-  @@unique([userId, postId])
-  @@index([postId, userId])
-  @@map("user_favorite")
+  @@unique([userId, type, linkId])
+  @@index([type, linkId])
+  @@map("user_collection")
 }
 
 // 纠错信息
@@ -318,4 +313,30 @@ model Configuration {
   @@index([parentId, orderNumber])
   @@index([disabled, orderNumber])
   @@map("configuration")
+}
+
+// 管理端侧栏导航菜单：parentId 为空的是分组，非空的是分组下的菜单项
+model Menu {
+  id          Int      @id @default(autoincrement())
+  // 父级分组 id；空表示顶级分组
+  parentId    Int?     @map("parent_id")
+  label       String
+  // 链接（菜单项使用）
+  href        String   @default("")
+  // 图标名（对应 AdminIcon，菜单项使用）
+  icon        String   @default("")
+  // 分组副标题/说明
+  hint        String   @default("")
+  orderNumber Int      @default(99) @map("order_number")
+  // 所有登录者可见；false 仅超管可见（菜单项使用）
+  isCommon    Boolean  @default(false) @map("is_common")
+  // 是否禁用
+  disabled    Boolean  @default(false)
+
+  parent      Menu?    @relation("MenuTree", fields: [parentId], references: [id])
+  children    Menu[]   @relation("MenuTree")
+
+  @@index([parentId, orderNumber])
+  @@index([disabled, orderNumber])
+  @@map("menu")
 }

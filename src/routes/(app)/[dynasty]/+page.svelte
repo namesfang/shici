@@ -1,5 +1,6 @@
 <script lang="ts">
-	import Pagination from '#lib/components/Pagination.svelte';
+	import Pagination from '#lib/components/(app)/Pagination.svelte';
+	import SearchMan from '#lib/components/SearchMan.svelte';
 	import { Brand } from '#lib/components/ui';
 	import { highlightParts } from '#lib/highlight.js';
 	import type { PageData } from './$types';
@@ -21,17 +22,12 @@
 				</p>
 			</div>
 		</div>
-		<form method="GET" class="filter-form">
-			<input
-				class="field"
-				type="search"
-				name="keyword"
-				placeholder="在本朝代搜索诗题…"
-				value={data.keyword}
-				aria-label="搜索本朝代诗题"
-			/>
-			<button class="btn btn-primary" type="submit">搜索</button>
-		</form>
+		<SearchMan
+			action={`/${data.dynasty.id}`}
+			keyword={data.keyword}
+			placeholder="在本朝代搜索诗题…"
+			compact
+		/>
 	</div>
 </section>
 
@@ -111,12 +107,6 @@
 		color: var(--cinnabar);
 	}
 
-	.filter-form {
-		display: flex;
-		gap: 8px;
-		width: min(100%, 380px);
-	}
-
 	.content {
 		padding-top: 28px;
 	}
@@ -125,7 +115,6 @@
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: 0 36px;
-		border-top: 1px solid var(--line);
 	}
 
 	.post-list li a {
@@ -133,7 +122,6 @@
 		align-items: baseline;
 		gap: 14px;
 		padding: 13px 8px;
-		border-bottom: 1px solid var(--line-soft);
 		transition:
 			padding-left 0.18s,
 			background 0.18s,
@@ -179,10 +167,6 @@
 	@media (max-width: 600px) {
 		.toolbar {
 			padding: 20px 0;
-		}
-
-		.filter-form {
-			width: 100%;
 		}
 	}
 </style>

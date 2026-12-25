@@ -29,7 +29,7 @@ export const load: PageServerLoad = async ({ cookies, url }) => {
 	const [{ total, items: rows }, groups, favCounts, corCounts] = await Promise.all([
 		repositories.user.listPage({ keyword, page, size: 20 }),
 		repositories.userGroup.all(),
-		repositories.userFavorite.countGroupedByUserId(),
+		repositories.userCollection.countGroupedByUserId(),
 		repositories.correction.countGroupedByUserId()
 	]);
 

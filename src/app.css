@@ -1,5 +1,5 @@
 /* ============================================================
-   中华诗词网 · 宣纸水墨设计系统
+   站点 · 宣纸水墨设计系统
    亮色：宣纸 / 浓墨 / 朱砂印红
    暗色：松烟墨 / 素纸字 / 朱砂余温
    ============================================================ */
@@ -342,6 +342,28 @@ img {
 .seal-solid {
 	background: var(--cinnabar);
 	color: var(--ink-inverse);
+}
+
+/* ---------- 品牌标识 ---------- */
+.brand {
+	display: inline-flex;
+	align-items: center;
+	gap: 11px;
+	min-width: 0;
+}
+
+.brand-title {
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	line-height: 1.2;
+	color: var(--ink);
+	white-space: nowrap;
+}
+
+.brand-center {
+	display: flex;
+	justify-content: center;
+	margin-bottom: 16px;
 }
 
 /* ---------- 分隔装饰 ---------- */

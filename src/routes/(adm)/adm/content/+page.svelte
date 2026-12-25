@@ -1,14 +1,102 @@
 <script lang="ts">
-	import { enhanceAttach } from '#lib/enhance-attach.js';
+	import { tick, untrack } from 'svelte';
+	import { applyAction, deserialize } from '$app/forms';
+	import { refreshAll } from '$app/navigation';
 	import { page } from '$app/state';
-	import AdminForm from '#lib/components/AdminForm.svelte';
-	import AdminPager from '#lib/components/AdminPager.svelte';
+	import { enhanceAttach } from '#lib/enhance-attach.js';
+	import {
+		Button,
+		Field,
+		Form,
+		Input,
+		InputNumber,
+		Pagination,
+		inject,
+		useFormMessage,
+		type FormInstance,
+		type FormModel
+	} from '#lib/components/ui';
 	import type { ActionData, PageData } from './$types';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
+	useFormMessage(() => form?.message);
+	const message = inject();
+
+	function pagerHref(target: number): string {
+		const url = new URL(page.url.href);
+		url.searchParams.set('page', String(target));
+		return `${url.pathname}${url.search}`;
+	}
 	const editing = $derived(
 		data.items.find((item) => String(item.id) === page.url.searchParams.get('edit')) ?? null
 	);
+
+	interface ContentModel extends FormModel {
+		postId: number | null;
+		content: string;
+	}
+
+	function toNumber(value: number | string | null | undefined): number | null {
+		if (value === null || value === undefined || value === '') return null;
+		const parsed = Number(value);
+		return Number.isFinite(parsed) ? parsed : null;
+	}
+
+	function buildModel(item: PageData['items'][number] | null): ContentModel {
+		return {
+			postId: toNumber(item?.postId ?? data.postId),
+			content: item?.content ?? ''
+		};
+	}
+
+	let formRef: FormInstance | undefined = $state();
+	let submitting = $state(false);
+	let model = $state<ContentModel>(buildModel(untrack(() => editing)));
+	let lastEditingId = untrack(() => editing?.id ?? null);
+
+	$effect(() => {
+		const id = editing?.id ?? null;
+		if (id === lastEditingId) return;
+		lastEditingId = id;
+		untrack(() => {
+			model = buildModel(editing);
+		});
+	});
+
+	async function handleSubmit(values: FormModel) {
+		if (submitting) return;
+		submitting = true;
+		try {
+			const body = new FormData();
+			if (editing) body.set('id', String(editing.id));
+			for (const [key, value] of Object.entries(values)) {
+				body.set(
+					key,
+					typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean'
+						? String(value)
+						: ''
+				);
+			}
+			const response = await fetch('?/save', {
+				method: 'POST',
+				body,
+				cache: 'no-store',
+				headers: { 'x-sveltekit-action': 'true' }
+			});
+			const result = deserialize(await response.text());
+			if (result.type === 'success') {
+				await refreshAll();
+				await tick();
+				model = buildModel(editing);
+				formRef?.clearValidate();
+			}
+			await applyAction(result);
+		} catch {
+			message.fail('网络异常，请稍后重试');
+		} finally {
+			submitting = false;
+		}
+	}
 </script>
 
 <div class="adm-page-head">
@@ -18,37 +106,41 @@
 	</div>
 </div>
 
-{#if form?.message}
-	<p class={['adm-flash', !form.message.includes('已') && 'error']}>{form.message}</p>
-{/if}
-
 <div class="adm-card">
 	<div class="adm-card-title">
 		<span>{editing ? `编辑诗句 #${editing.id}` : '新增诗句'}</span>
 		{#if editing}<a href="/adm/content" class="adm-hint">取消编辑</a>{/if}
 	</div>
-	<AdminForm
+	<Form
+		bind:this={formRef}
+		bind:model
+		labelPosition="top"
+		scrollToError
+		method="POST"
 		action="?/save"
-		hidden={editing ? [{ name: 'id', value: editing.id }] : []}
-		fields={[
-			{
-				name: 'postId',
-				label: '诗词 ID',
-				type: 'number',
-				value: (editing?.postId ?? data.postId) || '',
-				required: true
-			},
-			{
-				name: 'content',
-				label: '诗句内容',
-				value: editing?.content ?? '',
-				required: true,
-				full: true,
-				placeholder: '如：床前明月光，'
-			}
-		]}
-		submitLabel={editing ? '更新' : '新增'}
-	/>
+		class="adm-form"
+		onsubmit={handleSubmit}
+	>
+		{#if editing}<input type="hidden" name="id" value={editing.id} />{/if}
+		<div class="adm-form-grid">
+			<Field name="postId" label="诗词 ID" required>
+				<InputNumber
+					name="postId"
+					value={model.postId}
+					ariaLabel="诗词 ID"
+					onchange={(value: number | null) => (model.postId = value)}
+				/>
+			</Field>
+			<Field name="content" label="诗句内容" required class="adm-field-full">
+				<Input name="content" bind:value={model.content} placeholder="如：床前明月光，" />
+			</Field>
+		</div>
+		<div class="adm-form-actions">
+			<Button type="primary" htmlType="submit" loading={submitting}>
+				{editing ? '更新' : '新增'}
+			</Button>
+		</div>
+	</Form>
 </div>
 
 <div class="adm-card">
@@ -103,5 +195,15 @@
 			</tbody>
 		</table>
 	</div>
-	<AdminPager page={data.page} totalPages={data.totalPages} total={data.total} size={data.size} />
+	<Pagination
+		current={data.page}
+		totalPages={data.totalPages}
+		total={data.total}
+		pageSize={data.size}
+		href={pagerHref}
+		showTotal={(total: number) =>
+			`共 ${total.toLocaleString('zh-CN')} 条 · 每页 ${data.size} 条 · 第 ${data.page} / ${data.totalPages} 页`}
+		hideOnSinglePage={data.total <= 0}
+		class="adm-pager"
+	/>
 </div>

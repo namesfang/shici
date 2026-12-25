@@ -1,10 +1,18 @@
 <script lang="ts">
 	import { enhanceAttach } from '#lib/enhance-attach.js';
-	import AdminPager from '#lib/components/AdminPager.svelte';
+	import { page } from '$app/state';
+	import { Pagination, useFormMessage } from '#lib/components/ui';
 	import { formatDate } from '#lib/format.js';
 	import type { ActionData, PageData } from './$types';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
+	useFormMessage(() => form?.message);
+
+	function pagerHref(target: number): string {
+		const url = new URL(page.url.href);
+		url.searchParams.set('page', String(target));
+		return `${url.pathname}${url.search}`;
+	}
 	const typeLabel = (type: number) =>
 		type === 1 ? '诗人简介' : type === 2 ? '诗词内容' : `类型 ${type}`;
 </script>
@@ -15,10 +23,6 @@
 		<p>审核用户提交的勘误，待处理 {data.pendingCount} 条</p>
 	</div>
 </div>
-
-{#if form?.message}
-	<p class={['adm-flash', !form.message.includes('已') && 'error']}>{form.message}</p>
-{/if}
 
 <div class="adm-card">
 	<div class="adm-card-title">
@@ -91,5 +95,15 @@
 			</tbody>
 		</table>
 	</div>
-	<AdminPager page={data.page} totalPages={data.totalPages} total={data.total} size={data.size} />
+	<Pagination
+		current={data.page}
+		totalPages={data.totalPages}
+		total={data.total}
+		pageSize={data.size}
+		href={pagerHref}
+		showTotal={(total: number) =>
+			`共 ${total.toLocaleString('zh-CN')} 条 · 每页 ${data.size} 条 · 第 ${data.page} / ${data.totalPages} 页`}
+		hideOnSinglePage={data.total <= 0}
+		class="adm-pager"
+	/>
 </div>

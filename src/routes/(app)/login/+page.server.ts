@@ -5,7 +5,7 @@ import type { Actions, PageServerLoad } from './$types';
 import { setSessionCookie } from '#lib/server/auth.js';
 import { repositories } from '#lib/server/repository/index.js';
 import { parseForm, str } from '#lib/server/form.js';
-import { parseConfigSwitch } from '#lib/config-param.js';
+import { parseConfigSwitch } from '#lib/components/(adm)/config-param.js';
 
 const loginSchema = z
 	.object({ name: str, password: str, redirectTo: str })

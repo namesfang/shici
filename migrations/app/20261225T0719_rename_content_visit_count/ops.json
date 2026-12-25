@@ -1,0 +1,74 @@
+[
+  {
+    "id": "renameColumn.content.visite_count",
+    "label": "Rename column visite_count on content to visit_count",
+    "summary": "Renames column visite_count on content to visit_count, keeping its values",
+    "operationClass": "widening",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "visit_count",
+        "table": "content"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"visite_count\" exists on \"content\"",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "content",
+          "visite_count"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"visite_count\" on \"content\""
+        }
+      },
+      {
+        "description": "ensure column \"visit_count\" does not exist on \"content\"",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE (\"name\" COLLATE NOCASE) = ?2",
+        "params": [
+          "content",
+          "visit_count"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "a column named \"visit_count\" on \"content\" in any case"
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "rename column \"visite_count\" on \"content\" to \"visit_count\"",
+        "sql": "ALTER TABLE \"content\" RENAME COLUMN \"visite_count\" TO \"visit_count\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"visit_count\" exists on \"content\"",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "content",
+          "visit_count"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"visit_count\" on \"content\""
+        }
+      },
+      {
+        "description": "verify column \"visite_count\" no longer exists on \"content\"",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "content",
+          "visite_count"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"visite_count\" on \"content\""
+        }
+      }
+    ]
+  }
+]

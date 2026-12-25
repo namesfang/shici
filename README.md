@@ -56,14 +56,12 @@ src/
 ├── lib/
 │   ├── server/
 │   │   └── prisma/             # Prisma 8 数据层（仅服务端可导入）
-│   │       ├── contract.prisma # 数据契约（16 个模型）
+│   │       ├── contract.prisma # 数据契约（17 个模型）
 │   │       ├── contract.json   # 生成的契约（需提交）
 │   │       ├── contract.d.ts   # 生成的类型（需提交）
 │   │       └── db.ts           # 数据库客户端
-│   ├── components/             # 公共组件（含 ConfigField 动态配置字段）
+│   ├── components/             # 公共组件（(adm)/ 含 ConfigField 动态配置字段与 config-param 解析）
 │   ├── server/repository/      # 数据仓储层（含 configuration.repository.ts）
-│   ├── config-param.ts         # param 解析、options 来源识别与值编解码
-│   ├── config-param.spec.ts    # config-param 单元测试
 │   └── index.ts                # #lib 别名入口
 ├── app.html
 └── app.d.ts
@@ -78,7 +76,7 @@ pnpm-workspace.yaml             # workspace / skills 配置
 
 ## 数据库（Prisma 8 + SQLite）
 
-数据契约位于 `src/lib/server/prisma/contract.prisma`，当前定义了 16 个模型（`Dynasty`、`Author`、`Form`、`Post`、`Content`、`Quote`、`Tag`、`PostTag`、`UserGroup`、`User`、`UserCredential`、`PasswordResetToken`、`UserFavorite`、`Correction`、`Dict`、`Configuration`）；连接串由 `.env` 中的 `DATABASE_URL` 指定（SQLite 文件路径，默认 `./dev.db`）。
+数据契约位于 `src/lib/server/prisma/contract.prisma`，当前定义了 17 个模型（`Dynasty`、`Author`、`Form`、`Post`、`Content`、`Quote`、`Tag`、`PostTag`、`UserGroup`、`User`、`UserCredential`、`PasswordResetToken`、`UserCollection`、`Correction`、`Dict`、`Configuration`、`Menu`）；连接串由 `.env` 中的 `DATABASE_URL` 指定（SQLite 文件路径，默认 `./dev.db`）。
 
 修改数据的流程：
 

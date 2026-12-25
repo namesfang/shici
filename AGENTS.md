@@ -35,9 +35,9 @@
   - `isClassified=true` 的配置项**不进入前台 `control` 与 `/settings`**，但服务端可按 key 直读、后台仍可见可编辑；敏感键（如 `admin_group_id`）应标记涉密；
   - 有子项的父节点仅作分组，不生成表单项、不进入 `control`。
 - 前台 `control`（`(app)/+layout.server.ts`）：只下发公开叶子项，按 `orderNumber, id` 升序组装为 `{ [key]: value }`。
-- `param` 协议与解析集中在 `src/lib/config-param.ts`：`type` ∈ `input|password|email|upload|select|switch|textarea|number`；`options` 支持数组 / `dict://字典key` / `/站内路径`（服务端 GET 代理，返回 `[{label,value}]` 或 `{data:[...]}`，仅允许站内安全路径）；`tips`、`placeholder`、`value`（空值时的默认值）、`attrs`（白名单 `min/max/step/rows/disabled/readonly/required`）；`switch` 前 2 项分别为开/关；`extra` 支持 `encoder`（如 `password_hash` 保存前将明文转为 bcrypt 哈希）与 `filled`（`false` 表示不回显，空提交跳过保存、成功后清空输入框，不下发 `control`）。
+- `param` 协议与解析集中在 `src/lib/components/(adm)/config-param.ts`：`type` ∈ `input|password|email|upload|select|switch|textarea|number`；`options` 支持数组 / `dict://字典key` / `/站内路径`（服务端 GET 代理，返回 `[{label,value}]` 或 `{data:[...]}`，仅允许站内安全路径）；`tips`、`placeholder`、`value`（空值时的默认值）、`attrs`（白名单 `min/max/step/rows/disabled/readonly/required`）；`switch` 前 2 项分别为开/关；`extra` 支持 `encoder`（如 `password_hash` 保存前将明文转为 bcrypt 哈希）与 `filled`（`false` 表示不回显，空提交跳过保存、成功后清空输入框，不下发 `control`）。
 - 值编解码统一使用 `decodeConfigValue` / `encodeConfigValue`，保证 `configuration.value` 始终是合法 JSON。
-- 动态表单组件为 `src/lib/components/ConfigField.svelte`；前台设置页 `(app)/settings` 按 `parentId` 分组渲染，仅超管（`requireSuperAdmin`）可保存；后台系统设置页 `(adm)/adm/configuration` 按分组用 `Tabs` 展示配置项并自动保存（修改即提交当前字段），分组节点不可直接修改。
+- 动态表单组件为 `src/lib/components/(adm)/ConfigField.svelte`（基于 UI 组件库封装：Input/InputVariant/InputNumber/Textarea/Select/Switch/Upload）；前台设置页 `(app)/settings` 按 `parentId` 分组渲染，仅超管（`requireSuperAdmin`）可保存；后台系统设置页 `(adm)/adm/configuration` 按分组用 `Tabs` 展示配置项并自动保存（修改即提交当前字段），分组节点不可直接修改。
 - 默认密码配置 `default_password` 通过 `extra.encoder=password_hash` 保存为哈希，`extra.filled=false` 不回显；管理员新增用户留空密码或重置密码时直接将配置值作为 `user_credential.hash` 使用。`allow_signup` / `allow_login` 为注册/登录开关（服务端直读，兼容历史键回退）。
 - 新增配置项读取一律走 `repositories.configuration` 的对应方法，不要直接拼接 ORM 查询绕过 `disabled` / 涉密口径。
 

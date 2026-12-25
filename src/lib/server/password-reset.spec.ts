@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
 	DEFAULT_RESET_TTL_HOURS,
-	RESET_CODE_LENGTH,
 	RESET_TTL_CONFIG_KEY,
 	generateResetSecrets,
 	hashResetSecret,
@@ -35,15 +34,11 @@ describe('重置有效期配置解析', () => {
 });
 
 describe('重置凭据生成', () => {
-	it('生成 6 位数字验证码与足够长度的随机令牌', () => {
+	it('生成足够长度的随机令牌及其哈希', () => {
 		const secrets = generateResetSecrets();
-		expect(secrets.code).toMatch(/^\d{6}$/);
-		expect(secrets.code).toHaveLength(RESET_CODE_LENGTH);
 		expect(secrets.token.length).toBeGreaterThanOrEqual(40);
 		expect(secrets.tokenHash).toBe(hashResetSecret(secrets.token));
-		expect(secrets.codeHash).toBe(hashResetSecret(secrets.code));
 		expect(secrets.tokenHash).toMatch(/^[0-9a-f]{64}$/);
-		expect(secrets.codeHash).toMatch(/^[0-9a-f]{64}$/);
 	});
 
 	it('每次生成的结果不同', () => {

@@ -24,27 +24,11 @@ export class PasswordResetTokenRepository extends BaseRepository<
 			.first();
 	}
 
-	/** 用户最近一次未使用的重置记录（验证码校验用） */
-	findLatestUnusedByUserId(userId: number) {
-		return this.query()
-			.where((t) => t.userId.eq(userId))
-			.where((t) => t.used.eq(false))
-			.orderBy((t) => t.id.desc())
-			.first();
-	}
-
 	deleteByUserId(userId: number) {
 		return this.deleteWhere((t) => t.userId.eq(userId));
 	}
 
 	markUsed(id: number) {
 		return this.updateById(id, { used: true, usedAt: new Date() });
-	}
-
-	async incrementAttempts(id: number): Promise<number> {
-		const row = await this.findById(id);
-		const attempts = (row?.attempts ?? 0) + 1;
-		await this.updateById(id, { attempts });
-		return attempts;
 	}
 }

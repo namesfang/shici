@@ -2,7 +2,7 @@ import { fail } from '@sveltejs/kit';
 import { z } from 'zod';
 import type { Actions, PageServerLoad } from './$types';
 import { keywordParam, paging, requireSuperAdmin } from '#lib/server/admin.js';
-import { positiveId, int, parseForm, requiredStr, str } from '#lib/server/form.js';
+import { positiveId, int, parseForm, requiredStr } from '#lib/server/form.js';
 import { repositories } from '#lib/server/repository/index.js';
 
 export const load: PageServerLoad = async ({ cookies, url }) => {
@@ -56,8 +56,7 @@ export const actions: Actions = {
 					authorId: int(),
 					formId: int(),
 					title: requiredStr('请填写标题并选择有效的朝代、诗人与诗体'),
-					tags: str,
-					visited: int()
+					visitCount: int()
 				})
 				.refine((v) => v.authorId >= 1 && v.dynastyId >= 1 && v.formId >= 1, {
 					message: '请填写标题并选择有效的朝代、诗人与诗体'

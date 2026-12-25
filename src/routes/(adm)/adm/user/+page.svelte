@@ -1,12 +1,36 @@
 <script lang="ts">
-	import { enhanceAttach } from '#lib/enhance-attach.js';
+	import { tick, untrack } from 'svelte';
+	import { applyAction, deserialize } from '$app/forms';
+	import { refreshAll } from '$app/navigation';
 	import { page } from '$app/state';
-	import AdminForm from '#lib/components/AdminForm.svelte';
-	import AdminPager from '#lib/components/AdminPager.svelte';
+	import { enhanceAttach } from '#lib/enhance-attach.js';
+	import {
+		Button,
+		Field,
+		Form,
+		Input,
+		Pagination,
+		Select,
+		Switch,
+		inject,
+		useFormMessage,
+		type FormInstance,
+		type FormModel
+	} from '#lib/components/ui';
 	import { formatDate } from '#lib/format.js';
 	import type { ActionData, PageData } from './$types';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
+	useFormMessage(() => form?.message, {
+		isOk: (text) => text.includes('已') || text.includes('密码已重置')
+	});
+	const message = inject();
+
+	function pagerHref(target: number): string {
+		const url = new URL(page.url.href);
+		url.searchParams.set('page', String(target));
+		return `${url.pathname}${url.search}`;
+	}
 	const editing = $derived(
 		data.items.find((item) => String(item.id) === page.url.searchParams.get('edit')) ?? null
 	);
@@ -14,6 +38,80 @@
 		{ value: '', label: '（未分组）' },
 		...data.groups.map((g) => ({ value: String(g.id), label: g.name }))
 	]);
+
+	interface UserModel extends FormModel {
+		name: string;
+		email: string;
+		password: string;
+		groupId: string;
+		disabled: string;
+	}
+
+	function optionValue(raw: number | string | null | undefined): string {
+		const value = raw === null || raw === undefined ? '' : String(raw);
+		return groupOptions.some((option) => option.value === value)
+			? value
+			: (groupOptions[0]?.value ?? '');
+	}
+
+	function buildModel(item: PageData['items'][number] | null): UserModel {
+		return {
+			name: item?.name ?? '',
+			email: item?.email ?? '',
+			password: '',
+			groupId: optionValue(item?.groupId),
+			disabled: item?.disabled ? '1' : '0'
+		};
+	}
+
+	let formRef: FormInstance | undefined = $state();
+	let submitting = $state(false);
+	let model = $state<UserModel>(buildModel(untrack(() => editing)));
+	let lastEditingId = untrack(() => editing?.id ?? null);
+
+	$effect(() => {
+		const id = editing?.id ?? null;
+		if (id === lastEditingId) return;
+		lastEditingId = id;
+		untrack(() => {
+			model = buildModel(editing);
+		});
+	});
+
+	async function handleSubmit(values: FormModel) {
+		if (submitting) return;
+		submitting = true;
+		try {
+			const body = new FormData();
+			if (editing) body.set('id', String(editing.id));
+			for (const [key, value] of Object.entries(values)) {
+				body.set(
+					key,
+					typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean'
+						? String(value)
+						: ''
+				);
+			}
+			const response = await fetch('?/save', {
+				method: 'POST',
+				body,
+				cache: 'no-store',
+				headers: { 'x-sveltekit-action': 'true' }
+			});
+			const result = deserialize(await response.text());
+			if (result.type === 'success') {
+				await refreshAll();
+				await tick();
+				model = buildModel(editing);
+				formRef?.clearValidate();
+			}
+			await applyAction(result);
+		} catch {
+			message.fail('网络异常，请稍后重试');
+		} finally {
+			submitting = false;
+		}
+	}
 </script>
 
 <div class="adm-page-head">
@@ -23,50 +121,57 @@
 	</div>
 </div>
 
-{#if form?.message}
-	<p
-		class={[
-			'adm-flash',
-			!form.message.includes('已') && !form.message.includes('密码已重置') && 'error'
-		]}
-	>
-		{form.message}
-	</p>
-{/if}
-
 <div class="adm-card">
 	<div class="adm-card-title">
 		<span>{editing ? `编辑用户 #${editing.id}` : '新增用户'}</span>
 		{#if editing}<a href="/adm/user" class="adm-hint">取消编辑</a>{/if}
 	</div>
-	<AdminForm
+	<Form
+		bind:this={formRef}
+		bind:model
+		labelPosition="top"
+		scrollToError
+		method="POST"
 		action="?/save"
-		hidden={editing ? [{ name: 'id', value: editing.id }] : []}
-		fields={[
-			{ name: 'name', label: '账号', value: editing?.name ?? '', required: true },
-			{
-				name: 'email',
-				label: '邮箱',
-				value: editing?.email ?? '',
-				placeholder: '用于密码找回',
-				hint: '选填；填写后可用于找回密码与接收注册通知'
-			},
-			{
-				name: 'password',
-				label: editing ? '重设密码（留空不改）' : '密码（留空使用默认密码）',
-				type: 'text'
-			},
-			{
-				name: 'groupId',
-				label: '所属分组',
-				type: 'select',
-				value: editing?.groupId ?? '',
-				options: groupOptions
-			},
-			{ name: 'disabled', label: '冻结账号', type: 'checkbox', value: editing?.disabled ?? false }
-		]}
-		submitLabel={editing ? '更新' : '新增'}
-	/>
+		class="adm-form"
+		onsubmit={handleSubmit}
+	>
+		{#if editing}<input type="hidden" name="id" value={editing.id} />{/if}
+		<div class="adm-form-grid">
+			<Field name="name" label="账号" required>
+				<Input name="name" bind:value={model.name} />
+			</Field>
+			<Field name="email" label="邮箱" hint="选填；填写后可用于找回密码与接收注册通知">
+				<Input name="email" bind:value={model.email} placeholder="用于密码找回" />
+			</Field>
+			<Field name="password" label={editing ? '重设密码（留空不改）' : '密码（留空使用默认密码）'}>
+				<Input name="password" bind:value={model.password} />
+			</Field>
+			<Field name="groupId" label="所属分组">
+				<Select
+					name="groupId"
+					options={groupOptions}
+					value={model.groupId}
+					placeholder="（未分组）"
+					onchange={(value: string | number | null) =>
+						(model.groupId = value === null ? '' : String(value))}
+				/>
+			</Field>
+			<Field name="disabled" label="冻结账号">
+				<Switch
+					name="disabled"
+					checked={model.disabled === '1'}
+					ariaLabel="冻结账号"
+					onchange={(checked) => (model.disabled = checked ? '1' : '0')}
+				/>
+			</Field>
+		</div>
+		<div class="adm-form-actions">
+			<Button type="primary" htmlType="submit" loading={submitting}>
+				{editing ? '更新' : '新增'}
+			</Button>
+		</div>
+	</Form>
 </div>
 
 <div class="adm-card">
@@ -136,5 +241,15 @@
 			</tbody>
 		</table>
 	</div>
-	<AdminPager page={data.page} totalPages={data.totalPages} total={data.total} size={data.size} />
+	<Pagination
+		current={data.page}
+		totalPages={data.totalPages}
+		total={data.total}
+		pageSize={data.size}
+		href={pagerHref}
+		showTotal={(total: number) =>
+			`共 ${total.toLocaleString('zh-CN')} 条 · 每页 ${data.size} 条 · 第 ${data.page} / ${data.totalPages} 页`}
+		hideOnSinglePage={data.total <= 0}
+		class="adm-pager"
+	/>
 </div>

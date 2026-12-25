@@ -1,26 +1,24 @@
 <script lang="ts">
 	import { enhanceAttach } from '#lib/enhance-attach.js';
-	import ConfigField from '#lib/components/ConfigField.svelte';
+	import ConfigField from '#lib/components/(adm)/ConfigField.svelte';
+	import { useFormMessage } from '#lib/components/ui';
 	import type { ActionData, PageData } from './$types';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
+	useFormMessage(() => form?.message);
 	let keys = $derived(data.groups.flatMap((g) => g.fields.map((f) => f.key)));
 </script>
 
 <svelte:head>
-	<title>站点设置 · 中华诗词网</title>
+	<title>站点设置 · {data.env.TITLE}</title>
 </svelte:head>
 
 <div class="container settings-wrap">
 	<header class="settings-head">
-		<p class="eyebrow">中华诗词网</p>
+		<p class="eyebrow">{data.env.TITLE}</p>
 		<h1>站点设置</h1>
 		<p>按配置元数据渲染；涉密与停用项不会在此展示</p>
 	</header>
-
-	{#if form?.message}
-		<p class={['flash', !form.message.includes('已') && 'error']}>{form.message}</p>
-	{/if}
 
 	{#if data.groups.length === 0}
 		<div class="paper-card settings-empty">暂无可展示的配置项</div>
@@ -79,20 +77,6 @@
 		font-family: var(--font-sans);
 		font-size: 13px;
 		color: var(--ink-soft);
-	}
-
-	.flash {
-		margin-bottom: 18px;
-		padding: 10px 14px;
-		border-radius: var(--radius);
-		font-family: var(--font-sans);
-		font-size: 13px;
-		background: var(--cinnabar-wash);
-		color: var(--cinnabar-deep);
-	}
-
-	.flash.error {
-		border: 1px solid var(--cinnabar);
 	}
 
 	.settings-empty {

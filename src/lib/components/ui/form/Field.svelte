@@ -243,6 +243,8 @@
 			return;
 		}
 		if (target.type === 'hidden') return;
+		// 复合控件（如 InputNumber）自行维护并回写值，避免被内部原生 input 的字符串值覆盖
+		if (target instanceof HTMLInputElement && target.closest('.ui-input-number')) return;
 		const nextValue =
 			target instanceof HTMLInputElement && (target.type === 'checkbox' || target.type === 'radio')
 				? target.type === 'checkbox'
@@ -401,14 +403,19 @@
 
 	.ui-form-item-label-top {
 		flex-direction: column;
+		align-items: stretch;
 	}
 
 	.ui-form-item-label-top .ui-form-item-label {
-		width: auto !important;
+		width: 100% !important;
 		flex-basis: auto !important;
 		padding-right: 0;
 		margin-bottom: 6px;
 		min-height: auto;
+	}
+
+	.ui-form-item-label-top .ui-form-item-body {
+		width: 100%;
 	}
 
 	.ui-form-item-required {

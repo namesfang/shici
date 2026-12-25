@@ -27,15 +27,15 @@ export const actions: Actions = {
 		await requireSuperAdmin(cookies, url.pathname);
 		const parsed = await parseForm(
 			request,
-			z.object({ id: int(), name: requiredStr('请输入诗体名称'), visited: int() })
+			z.object({ id: int(), name: requiredStr('请输入诗体名称') })
 		);
 		if (!parsed.ok) return fail(400, { message: parsed.message });
-		const { id, name, visited } = parsed.data;
+		const { id, name } = parsed.data;
 
 		if (id > 0) {
-			await repositories.form.updateById(id, { name, visited });
+			await repositories.form.updateById(id, { name });
 		} else {
-			await repositories.form.create({ name, visited });
+			await repositories.form.create({ name });
 		}
 		return { message: '已保存' };
 	},

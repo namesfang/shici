@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import { TITLE } from '$app/env/public';
 import { resolve4, resolveMx } from 'node:dns/promises';
 import nodemailer from 'nodemailer';
 
@@ -27,7 +28,7 @@ export interface SendResult {
 export type MailDomainCheck = 'ok' | 'unreachable' | 'unknown';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const DEFAULT_FROM_NAME = '中华诗词网';
+const DEFAULT_FROM_NAME = TITLE;
 const DNS_TIMEOUT_MS = 3000;
 
 function env(name: string): string {
@@ -151,23 +152,23 @@ export function buildRegistrationMail(input: { name: string; origin: string }): 
 	const origin = resolveSiteOrigin(input.origin);
 	const loginUrl = `${origin}/login`;
 	const name = input.name;
-	const subject = '注册成功 · 中华诗词网';
+	const subject = `注册成功 · ${TITLE}`;
 	const text = [
 		`${name}，你好：`,
 		'',
-		`你已成功注册中华诗词网账号「${name}」。`,
+		`你已成功注册${TITLE}账号「${name}」。`,
 		`登录地址：${loginUrl}`,
 		'',
 		'如非本人操作，请忽略本邮件。',
 		'',
-		'中华诗词网'
+		TITLE
 	].join('\n');
 	const html = [
 		`<p>${escapeHtml(name)}，你好：</p>`,
-		`<p>你已成功注册中华诗词网账号「${escapeHtml(name)}」。</p>`,
+		`<p>你已成功注册${escapeHtml(TITLE)}账号「${escapeHtml(name)}」。</p>`,
 		`<p>登录地址：<a href="${escapeHtml(loginUrl)}">${escapeHtml(loginUrl)}</a></p>`,
 		'<p>如非本人操作，请忽略本邮件。</p>',
-		'<p>中华诗词网</p>'
+		`<p>${escapeHtml(TITLE)}</p>`
 	].join('');
 	return { subject, text, html };
 }
@@ -176,36 +177,31 @@ export function buildPasswordResetMail(input: {
 	name: string;
 	origin: string;
 	token: string;
-	code: string;
 	ttlHours: number;
 }): MailMessage {
 	const origin = resolveSiteOrigin(input.origin);
 	const link = `${origin}/reset-password?token=${encodeURIComponent(input.token)}`;
 	const ttlText = formatTtl(input.ttlHours);
 	const name = input.name;
-	const subject = '找回密码 · 中华诗词网';
+	const subject = `找回密码 · ${TITLE}`;
 	const text = [
 		`${name}，你好：`,
 		'',
-		`你正在申请找回中华诗词网账号「${name}」的密码，请在 ${ttlText}内完成操作：`,
+		`你正在申请找回${TITLE}账号「${name}」的密码，请在 ${ttlText}内完成操作：`,
 		'',
-		'方式一：打开下面的链接设置新密码（一次性链接，仅可使用一次）：',
+		'请打开下面的链接设置新密码（一次性链接，仅可使用一次）：',
 		link,
-		'',
-		'方式二：在找回密码页面输入以下 6 位验证码，直接设置新密码：',
-		input.code,
 		'',
 		'如非本人操作，请忽略本邮件，你的密码不会被修改。',
 		'',
-		'中华诗词网'
+		TITLE
 	].join('\n');
 	const html = [
 		`<p>${escapeHtml(name)}，你好：</p>`,
-		`<p>你正在申请找回中华诗词网账号「${escapeHtml(name)}」的密码，请在 ${escapeHtml(ttlText)}内完成操作：</p>`,
-		`<p><strong>方式一：</strong>打开下面的链接设置新密码（一次性链接，仅可使用一次）：<br><a href="${escapeHtml(link)}">${escapeHtml(link)}</a></p>`,
-		`<p><strong>方式二：</strong>在找回密码页面输入以下 6 位验证码，直接设置新密码：<br><strong style="font-size:20px;letter-spacing:4px">${escapeHtml(input.code)}</strong></p>`,
+		`<p>你正在申请找回${escapeHtml(TITLE)}账号「${escapeHtml(name)}」的密码，请在 ${escapeHtml(ttlText)}内完成操作：</p>`,
+		`<p>请打开下面的链接设置新密码（一次性链接，仅可使用一次）：<br><a href="${escapeHtml(link)}">${escapeHtml(link)}</a></p>`,
 		'<p>如非本人操作，请忽略本邮件，你的密码不会被修改。</p>',
-		'<p>中华诗词网</p>'
+		`<p>${escapeHtml(TITLE)}</p>`
 	].join('');
 	return { subject, text, html };
 }
@@ -261,13 +257,12 @@ export async function sendRegistrationNotice(input: {
 	return deliver(to, buildRegistrationMail({ name: input.name, origin: input.origin }));
 }
 
-/** 密码找回邮件：同时包含一次性重置链接与 6 位验证码 */
+/** 密码找回邮件：仅包含一次性重置链接 */
 export async function sendPasswordResetMail(input: {
 	to: string;
 	name: string;
 	origin: string;
 	token: string;
-	code: string;
 	ttlHours: number;
 }): Promise<SendResult> {
 	const to = normalizeEmail(input.to);
@@ -278,7 +273,6 @@ export async function sendPasswordResetMail(input: {
 			name: input.name,
 			origin: input.origin,
 			token: input.token,
-			code: input.code,
 			ttlHours: input.ttlHours
 		})
 	);

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import bcrypt from 'bcryptjs';
-import { parseConfigParam } from '../config-param.js';
+import { parseConfigParam } from '../components/(adm)/config-param.js';
 import { encodeConfigInput, readDefaultPasswordHash } from './config-values.js';
 
 describe('encodeConfigInput', () => {

@@ -1,12 +1,122 @@
 <script lang="ts">
-	import { Columns3, Copy, Heart, Search } from '@lucide/svelte';
-	import { Brand } from '#lib/components/ui';
+	import { applyAction, deserialize } from '$app/forms';
+	import { invalidateAll, goto } from '$app/navigation';
+	import { page } from '$app/state';
+	import { Columns3, Copy, Flag, Heart, Search, X } from '@lucide/svelte';
+	import {
+		Brand,
+		Button,
+		Field,
+		Form,
+		Select,
+		inject,
+		type FormModel,
+		type FormRules,
+		type SelectOption
+	} from '#lib/components/ui';
 	import type { PageData } from './$types';
 
+	interface CorrectionModel extends FormModel {
+		type: string;
+		content: string;
+	}
+
 	let { data }: { data: PageData } = $props();
+	const message = inject();
 	let vertical = $state(false);
-	let copied = $state(false);
 	let authorExpanded = $state(false);
+	let correctionOpen = $state(false);
+	let submitting = $state(false);
+	let favoritePending = $state(false);
+	let correctionModel = $state<CorrectionModel>({ type: '2', content: '' });
+
+	const correctionTypeOptions: SelectOption[] = [
+		{ value: '2', label: '诗词内容' },
+		{ value: '1', label: '诗人简介' }
+	];
+
+	const correctionRules: FormRules = {
+		type: { required: true, message: '请选择纠错类型' },
+		content: [
+			{ required: true, message: '请填写问题描述' },
+			{ max: 2000, message: '问题描述不能超过 2000 字' }
+		]
+	};
+
+	function openCorrection() {
+		correctionModel.type = '2';
+		correctionModel.content = '';
+		correctionOpen = true;
+	}
+
+	function closeCorrection() {
+		correctionOpen = false;
+	}
+
+	async function handleCorrectionSubmit(values: FormModel) {
+		if (submitting) return;
+		submitting = true;
+		try {
+			const body = new FormData();
+			for (const [key, value] of Object.entries(values)) {
+				if (typeof value === 'string') body.set(key, value);
+			}
+			const response = await fetch('?/correction', {
+				method: 'POST',
+				body,
+				headers: { 'x-sveltekit-action': 'true' }
+			});
+			const result = deserialize(await response.text());
+			await applyAction(result);
+			if (result.type === 'success') {
+				const msg = typeof result.data?.message === 'string' ? result.data.message : '';
+				correctionOpen = false;
+				message.ok(msg || '纠错已提交，等待管理员处理');
+			} else if (result.type === 'failure') {
+				const msg = typeof result.data?.message === 'string' ? result.data.message : '';
+				message.fail(msg || '提交失败，请稍后重试');
+			} else {
+				message.fail('提交失败，请稍后重试');
+			}
+		} catch {
+			message.fail('网络异常，请稍后重试');
+		} finally {
+			submitting = false;
+		}
+	}
+
+	async function handleFavorite() {
+		if (favoritePending || !data.user) return;
+		favoritePending = true;
+		try {
+			const response = await fetch('?/favorite', {
+				method: 'POST',
+				body: new FormData(),
+				headers: { 'x-sveltekit-action': 'true' }
+			});
+			const result = deserialize(await response.text());
+			if (result.type === 'success') {
+				const msg = typeof result.data?.message === 'string' ? result.data.message : '';
+				message.ok(msg || '操作成功');
+				await invalidateAll();
+			} else if (result.type === 'failure') {
+				const msg = typeof result.data?.message === 'string' ? result.data.message : '';
+				message.fail(msg || '操作失败，请稍后重试');
+			} else if (result.type === 'redirect') {
+				await goto(result.location);
+			} else {
+				message.fail('操作失败，请稍后重试');
+			}
+		} catch {
+			message.fail('网络异常，请稍后重试');
+		} finally {
+			favoritePending = false;
+		}
+	}
+
+	function handleWindowKeydown(event: KeyboardEvent) {
+		if (event.key === 'Escape' && correctionOpen) closeCorrection();
+	}
 
 	let plainText = $derived(
 		[
@@ -20,16 +130,15 @@
 	async function copyPoem() {
 		try {
 			await navigator.clipboard.writeText(plainText);
-			copied = true;
-			setTimeout(() => (copied = false), 1800);
+			message.ok('已复制全诗');
 		} catch {
-			copied = false;
+			message.fail('复制失败，请手动选择文本复制');
 		}
 	}
 </script>
 
 <svelte:head>
-	<title>{data.detail.title} · {data.detail.author?.fullname ?? ''} · 中华诗词网</title>
+	<title>{data.detail.title} · {data.detail.author?.fullname ?? ''} · {data.env.TITLE}</title>
 	<meta
 		name="description"
 		content="{data.detail.title}，{data.detail.dynasty?.name ?? ''}·{data.detail.author?.fullname ??
@@ -82,27 +191,69 @@
 		<div class="ink-rule orn"><span>◎</span></div>
 
 		<footer class="poem-actions">
-			<a class="action" href="/login" title="登录后收藏">
-				<Heart size={17} strokeWidth={1.6} />
-				<span>收藏 {data.favCount > 0 ? `(${data.favCount})` : ''}</span>
-			</a>
-			<button type="button" class="action" onclick={copyPoem}>
-				<Copy size={17} strokeWidth={1.6} />
-				<span>{copied ? '已复制' : '复制全诗'}</span>
-			</button>
-			<button
-				type="button"
-				class={['action', vertical && 'active']}
+			{#if data.user}
+				<Button
+					shape="round"
+					type="text"
+					class={data.favorited ? 'is-active' : ''}
+					loading={favoritePending}
+					onclick={handleFavorite}
+					title={data.favorited ? '点击取消收藏' : '点击收藏'}
+					ariaLabel={data.favorited ? '取消收藏' : '收藏'}
+				>
+					{#snippet icon()}
+						<Heart size={17} strokeWidth={1.6} fill={data.favorited ? 'currentColor' : 'none'} />
+					{/snippet}
+					{data.favorited ? '已收藏' : '收藏'}
+					{data.favCount > 0 ? `(${data.favCount})` : ''}
+				</Button>
+			{:else}
+				<Button
+					shape="round"
+					href="/login?redirectTo={encodeURIComponent(page.url.pathname + page.url.search)}"
+					type="text"
+					title="登录后收藏"
+				>
+					{#snippet icon()}
+						<Heart size={17} strokeWidth={1.6} />
+					{/snippet}
+					收藏 {data.favCount > 0 ? `(${data.favCount})` : ''}
+				</Button>
+			{/if}
+			<Button shape="round" type="text" onclick={copyPoem}>
+				{#snippet icon()}
+					<Copy size={17} strokeWidth={1.6} />
+				{/snippet}
+				复制全诗
+			</Button>
+			<Button
+				shape="round"
+				type="text"
+				class={vertical ? 'is-active' : ''}
 				onclick={() => (vertical = !vertical)}
 				title="切换横排与竖排阅读"
 			>
-				<Columns3 size={17} strokeWidth={1.6} />
-				<span>{vertical ? '横排' : '竖排'}</span>
-			</button>
-			<a class="action" href="/search/content?keyword={encodeURIComponent(data.detail.title)}">
-				<Search size={17} strokeWidth={1.6} />
-				<span>寻同类</span>
-			</a>
+				{#snippet icon()}
+					<Columns3 size={17} strokeWidth={1.6} />
+				{/snippet}
+				{vertical ? '横排' : '竖排'}
+			</Button>
+			<Button shape="round" type="text" onclick={openCorrection} title="提交纠错">
+				{#snippet icon()}
+					<Flag size={17} strokeWidth={1.6} />
+				{/snippet}
+				纠错
+			</Button>
+			<Button
+				shape="round"
+				href="/search/content?keyword={encodeURIComponent(data.detail.title)}"
+				type="text"
+			>
+				{#snippet icon()}
+					<Search size={17} strokeWidth={1.6} />
+				{/snippet}
+				寻同类
+			</Button>
 		</footer>
 	</article>
 
@@ -115,13 +266,9 @@
 						<a href="/author/{data.detail.authorId}">{data.detail.author.fullname}</a>
 					</h2>
 				</div>
-				<button
-					type="button"
-					class="btn btn-ghost"
-					onclick={() => (authorExpanded = !authorExpanded)}
-				>
+				<Button shape="round" ghost onclick={() => (authorExpanded = !authorExpanded)}>
 					{authorExpanded ? '收起' : '展开'}
-				</button>
+				</Button>
 			</div>
 			<p class={['profile-text', !authorExpanded && 'clamped']}>{data.detail.author.profiles}</p>
 		</section>
@@ -162,8 +309,81 @@
 	{/if}
 </div>
 
+<svelte:window onkeydown={handleWindowKeydown} />
+
+{#if correctionOpen}
+	<div class="modal-layer">
+		<button type="button" class="modal-backdrop" aria-label="关闭纠错弹窗" onclick={closeCorrection}
+		></button>
+		<div
+			class="correction-modal paper-card"
+			role="dialog"
+			aria-modal="true"
+			aria-labelledby="correction-title"
+		>
+			<div class="modal-head">
+				<div>
+					<p class="eyebrow">勘误</p>
+					<h2 id="correction-title">提交纠错</h2>
+				</div>
+				<button type="button" class="modal-close" aria-label="关闭" onclick={closeCorrection}>
+					<X size={18} strokeWidth={1.7} />
+				</button>
+			</div>
+			<p class="modal-sub">《{data.detail.title}》 · {data.detail.author?.fullname ?? ''}</p>
+
+			<div class="correction-form">
+				<Form
+					bind:model={correctionModel}
+					rules={correctionRules}
+					labelPosition="top"
+					onsubmit={handleCorrectionSubmit}
+				>
+					<Field name="type" label="纠错类型">
+						<Select
+							bind:value={correctionModel.type}
+							options={correctionTypeOptions}
+							name="type"
+							ariaLabel="纠错类型"
+						/>
+					</Field>
+					<Field name="content" label="问题描述" hint="最多 2000 字">
+						<textarea
+							class="correction-textarea"
+							name="content"
+							rows="5"
+							maxlength={2000}
+							placeholder="请写明具体错字、缺句或修正建议"
+							bind:value={correctionModel.content}></textarea>
+					</Field>
+					<div class="modal-actions">
+						<Button shape="round" htmlType="button" onclick={closeCorrection}>取消</Button>
+						<Button shape="round" type="primary" htmlType="submit" loading={submitting}>
+							提交纠错
+						</Button>
+					</div>
+				</Form>
+			</div>
+		</div>
+	</div>
+{/if}
+
 <style>
 	.detail-wrap {
+		--ui-color-primary: var(--cinnabar);
+		--ui-color-primary-hover: var(--cinnabar-deep);
+		--ui-color-primary-bg: var(--cinnabar-wash);
+		--ui-color-text: var(--ink-soft);
+		--ui-color-text-secondary: var(--ink-soft);
+		--ui-color-text-tertiary: var(--ink-faint);
+		--ui-color-text-inverse: var(--ink-inverse);
+		--ui-color-bg: var(--paper-raised);
+		--ui-color-bg-hover: var(--cinnabar-wash);
+		--ui-color-border: var(--line);
+		--ui-radius: var(--radius);
+		--ui-font: var(--font-sans);
+		--ui-font-size: 13px;
+
 		padding-top: 30px;
 	}
 
@@ -293,24 +513,153 @@
 		margin-top: 22px;
 	}
 
-	.action {
+	.poem-actions :global(.ui-btn-text) {
+		color: var(--ink-soft);
+	}
+
+	.poem-actions :global(.ui-btn-text:hover:not(:disabled):not([aria-disabled='true'])),
+	.poem-actions :global(.ui-btn.is-active) {
+		color: var(--cinnabar);
+		background: var(--cinnabar-wash);
+	}
+
+	.modal-layer {
+		position: fixed;
+		inset: 0;
+		z-index: 60;
+		display: grid;
+		place-items: center;
+		padding: 20px;
+	}
+
+	.modal-backdrop {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		background: rgba(20, 17, 14, 0.52);
+		cursor: default;
+	}
+
+	.correction-modal {
+		--ui-color-primary: var(--cinnabar);
+		--ui-color-primary-hover: var(--cinnabar-deep);
+		--ui-color-primary-bg: var(--cinnabar-wash);
+		--ui-color-error: var(--cinnabar);
+		--ui-color-error-hover: var(--cinnabar-deep);
+		--ui-color-error-bg: var(--cinnabar-wash);
+		--ui-color-text: var(--ink);
+		--ui-color-text-secondary: var(--ink-soft);
+		--ui-color-text-tertiary: var(--ink-faint);
+		--ui-color-text-inverse: var(--ink-inverse);
+		--ui-color-bg: var(--paper-raised);
+		--ui-color-bg-hover: var(--cinnabar-wash);
+		--ui-color-border: var(--line);
+		--ui-color-fill: var(--paper);
+		--ui-color-split: var(--line-soft);
+		--ui-radius: var(--radius);
+		--ui-font: var(--font-sans);
+		--ui-font-size: 13px;
+
+		position: relative;
+		width: min(100%, 520px);
+		max-height: calc(100vh - 40px);
+		padding: 26px 28px 24px;
+		overflow-y: auto;
+		box-shadow: var(--shadow-md);
+	}
+
+	.correction-modal:hover {
+		box-shadow: var(--shadow-md);
+	}
+
+	.modal-head {
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: 16px;
+	}
+
+	.modal-head h2 {
+		margin-top: 6px;
+		font-size: 1.35rem;
+		letter-spacing: 0.08em;
+	}
+
+	.modal-close {
 		display: inline-flex;
 		align-items: center;
-		gap: 7px;
-		padding: 8px 15px;
+		justify-content: center;
+		width: 34px;
+		height: 34px;
 		border: 1px solid transparent;
 		border-radius: var(--radius);
-		font-family: var(--font-sans);
-		font-size: 13px;
 		color: var(--ink-soft);
 		transition: all 0.2s;
 	}
 
-	.action:hover,
-	.action.active {
+	.modal-close:hover {
 		border-color: var(--line);
 		background: var(--cinnabar-wash);
 		color: var(--cinnabar);
+	}
+
+	.modal-sub {
+		margin-top: 8px;
+		font-family: var(--font-sans);
+		font-size: 13px;
+		color: var(--ink-faint);
+	}
+
+	.correction-form {
+		margin-top: 18px;
+	}
+
+	.correction-textarea {
+		display: block;
+		width: 100%;
+		min-height: 118px;
+		padding: 8px 11px;
+		border: 1px solid var(--ui-color-border);
+		border-radius: var(--ui-radius);
+		background: var(--ui-color-bg);
+		color: var(--ui-color-text);
+		font-family: var(--ui-font);
+		font-size: var(--ui-font-size);
+		line-height: 1.7;
+		resize: vertical;
+		transition:
+			border-color var(--ui-motion),
+			box-shadow var(--ui-motion);
+	}
+
+	.correction-textarea::placeholder {
+		color: var(--ui-color-text-tertiary);
+	}
+
+	.correction-textarea:hover {
+		border-color: var(--ui-color-primary-hover);
+	}
+
+	.correction-textarea:focus {
+		outline: none;
+		border-color: var(--ui-color-primary);
+		box-shadow: 0 0 0 2px var(--ui-color-primary-bg);
+	}
+
+	.correction-textarea:global([aria-invalid='true']) {
+		border-color: var(--ui-color-error);
+	}
+
+	.correction-textarea:global([aria-invalid='true']):focus {
+		border-color: var(--ui-color-error-hover);
+		box-shadow: 0 0 0 2px var(--ui-color-error-bg);
+	}
+
+	.modal-actions {
+		display: flex;
+		justify-content: flex-end;
+		gap: 10px;
 	}
 
 	.author-card {
@@ -362,15 +711,7 @@
 		flex-direction: column;
 		gap: 2px;
 		max-width: 45%;
-		padding: 12px 16px;
-		border: 1px solid var(--line-soft);
-		border-radius: var(--radius);
-		background: var(--paper-raised);
-		transition: border-color 0.2s;
-	}
-
-	.near-link:hover {
-		border-color: var(--cinnabar);
+		padding: 4px 0;
 	}
 
 	.near-link small {
@@ -383,6 +724,11 @@
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
+		transition: color 0.2s;
+	}
+
+	.near-link:hover span {
+		color: var(--cinnabar);
 	}
 
 	.near-link.next {
@@ -431,6 +777,10 @@
 
 		.author-card {
 			padding: 18px;
+		}
+
+		.correction-modal {
+			padding: 22px 20px 20px;
 		}
 	}
 </style>

@@ -146,10 +146,11 @@
 
 <style>
 	.ui-input-wrap {
-		display: inline-flex;
+		display: flex;
 		align-items: center;
 		width: 100%;
 		min-width: 0;
+		box-sizing: border-box;
 		gap: 6px;
 		padding: 0 11px;
 		border: 1px solid var(--ui-color-border);

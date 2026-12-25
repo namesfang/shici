@@ -3,7 +3,8 @@
 	import '../../adm.css';
 	import { Menu, X } from '@lucide/svelte';
 	import { page } from '$app/state';
-	import AdminIcon from '#lib/components/AdminIcon.svelte';
+	import { TITLE } from '$app/env/public';
+	import AdminIcon from '#lib/components/(adm)/AdminIcon.svelte';
 	import { Brand } from '#lib/components/ui';
 	import ThemeToggle from '#lib/components/ThemeToggle.svelte';
 	import UserBar from '#lib/components/UserBar.svelte';
@@ -11,6 +12,8 @@
 
 	let { data, children }: LayoutProps = $props();
 	let sidebarOpen = $state(false);
+
+	const siteTitle = TITLE;
 
 	const allItems = $derived(data.nav.flatMap((g) => g.items));
 	const currentTitle = $derived(
@@ -28,7 +31,7 @@
 </script>
 
 <svelte:head>
-	<title>{currentTitle} · 中华诗词网后管</title>
+	<title>{currentTitle} · {siteTitle}后管</title>
 </svelte:head>
 
 <div class="adm-shell">
@@ -43,22 +46,18 @@
 
 	<aside class={['adm-sidebar', sidebarOpen && 'open']} aria-label="后管端导航">
 		<div class="adm-sidebar-brand">
-			<Brand text="诗" size="sm" solid />
-			<span>
-				<strong>中华诗词网</strong>
-				<small>ADMIN · 案牍书房</small>
-			</span>
+			<Brand text="诗" size="sm" solid trailing={siteTitle} />
 		</div>
 
 		<nav class="adm-nav">
-			{#each data.nav as group (group.title)}
+			{#each data.nav as group (group.id)}
 				<div class="adm-nav-group">
 					<div class="adm-nav-title">
 						<span>{group.title}</span>
 						<small>{group.hint}</small>
 					</div>
 					<ul>
-						{#each group.items as item (item.href)}
+						{#each group.items as item (item.id)}
 							<li>
 								<a
 									href={item.href}
@@ -103,7 +102,7 @@
 			</div>
 
 			<div class="adm-topbar-right">
-				<a href="/" class="adm-btn adm-btn-sm" title="返回前台">查看前台</a>
+				<a href="/" class="adm-btn adm-btn-sm adm-btn-ghost" title="返回前台">{siteTitle}</a>
 				<ThemeToggle />
 				<UserBar user={data.user} />
 			</div>

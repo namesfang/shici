@@ -22,7 +22,7 @@ async function getDashboardData() {
 		repositories.content.count(),
 		repositories.quote.count(),
 		repositories.user.count(),
-		repositories.userFavorite.count(),
+		repositories.userCollection.count(),
 		repositories.correction.count(),
 		repositories.correction.countPending(),
 		repositories.post.countGroupedByDynasty(),
@@ -71,10 +71,10 @@ export const load: PageServerLoad = async ({ cookies, url }) => {
 
 	const [favoriteCount, correctionCount, pendingCorrections, recentFavorites, recentCorrections] =
 		await Promise.all([
-			repositories.userFavorite.countByUserId(user.id),
+			repositories.userCollection.countByUserId(user.id),
 			repositories.correction.countByUserId(user.id),
 			repositories.correction.countPendingByUserId(user.id),
-			repositories.userFavorite.recentByUserId(user.id, 5),
+			repositories.userCollection.recentByUserId(user.id, 5),
 			repositories.correction.recentByUserId(user.id, 5)
 		]);
 

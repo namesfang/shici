@@ -1,55 +1,27 @@
 <script lang="ts">
 	import { enhanceAttach } from '#lib/enhance-attach.js';
-	import AdminForm from '#lib/components/AdminForm.svelte';
-	import AdminPager from '#lib/components/AdminPager.svelte';
+	import { page } from '$app/state';
+	import { Pagination, useFormMessage } from '#lib/components/ui';
 	import { formatDate } from '#lib/format.js';
 	import type { ActionData, PageData } from './$types';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
+	useFormMessage(() => form?.message, {
+		isOk: (text) => text.includes('已') || text.includes('提交')
+	});
+
+	function pagerHref(target: number): string {
+		const url = new URL(page.url.href);
+		url.searchParams.set('page', String(target));
+		return `${url.pathname}${url.search}`;
+	}
 </script>
 
 <div class="adm-page-head">
 	<div>
 		<h1>我的纠错</h1>
-		<p>提交诗词内容或诗人简介的勘误，并跟踪处理进度</p>
+		<p>跟踪诗词内容或诗人简介勘误的处理进度，可在诗词详情页提交纠错</p>
 	</div>
-</div>
-
-{#if form?.message}
-	<p
-		class={['adm-flash', !form.message.includes('已') && !form.message.includes('提交') && 'error']}
-	>
-		{form.message}
-	</p>
-{/if}
-
-<div class="adm-card">
-	<div class="adm-card-title"><span>提交新纠错</span></div>
-	<AdminForm
-		action="?/create"
-		fields={[
-			{ name: 'postId', label: '诗词 ID', type: 'number', required: true, placeholder: '如：603' },
-			{
-				name: 'type',
-				label: '纠错类型',
-				type: 'select',
-				value: 2,
-				options: [
-					{ value: '1', label: '诗人简介' },
-					{ value: '2', label: '诗词内容' }
-				]
-			},
-			{
-				name: 'content',
-				label: '问题描述',
-				type: 'textarea',
-				required: true,
-				full: true,
-				placeholder: '请写明具体错字、缺句或修正建议'
-			}
-		]}
-		submitLabel="提交纠错"
-	/>
 </div>
 
 <div class="adm-card">
@@ -99,8 +71,18 @@
 				</tbody>
 			</table>
 		</div>
-		<AdminPager page={data.page} totalPages={data.totalPages} total={data.total} size={data.size} />
+		<Pagination
+			current={data.page}
+			totalPages={data.totalPages}
+			total={data.total}
+			pageSize={data.size}
+			href={pagerHref}
+			showTotal={(total: number) =>
+				`共 ${total.toLocaleString('zh-CN')} 条 · 每页 ${data.size} 条 · 第 ${data.page} / ${data.totalPages} 页`}
+			hideOnSinglePage={data.total <= 0}
+			class="adm-pager"
+		/>
 	{:else}
-		<p class="adm-hint">还没有提交过纠错。</p>
+		<p class="adm-hint">还没有提交过纠错，可在诗词详情页点击“纠错”提交。</p>
 	{/if}
 </div>

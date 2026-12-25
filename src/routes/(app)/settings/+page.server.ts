@@ -5,7 +5,11 @@ import { getSessionUser } from '#lib/server/auth.js';
 import { repositories } from '#lib/server/repository/index.js';
 import { requireSuperAdmin } from '#lib/server/admin.js';
 import { parseForm, str } from '#lib/server/form.js';
-import { parseConfigParam, type ConfigOption, type ConfigParam } from '#lib/config-param.js';
+import {
+	parseConfigParam,
+	type ConfigOption,
+	type ConfigParam
+} from '#lib/components/(adm)/config-param.js';
 import {
 	encodeConfigInput,
 	resolveConfigOptions,
