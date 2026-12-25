@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { enhanceAttach } from '#lib/enhance-attach.js';
+	import { enhance } from '$app/forms';
 	import ConfigField from '#lib/components/(adm)/ConfigField.svelte';
 	import { useFormMessage } from '#lib/components/ui';
 	import type { ActionData, PageData } from './$types';
@@ -23,7 +23,7 @@
 	{#if data.groups.length === 0}
 		<div class="paper-card settings-empty">暂无可展示的配置项</div>
 	{:else}
-		<form method="POST" action="?/save" {@attach enhanceAttach} class="settings-form">
+		<form method="POST" action="?/save" {@attach enhance()} class="settings-form">
 			<input type="hidden" name="keys" value={JSON.stringify(keys)} />
 			{#each data.groups as group (group.id ?? 'top')}
 				<section class="paper-card settings-group">

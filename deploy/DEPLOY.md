@@ -121,7 +121,7 @@ pm2 status                       # 查看状态
 | `SESSION_SECRET`        | 会话签名密钥，生产环境必须设置足够长的随机值                                 |
 | `HOST` / `PORT`         | 监听地址与端口，默认 `0.0.0.0:3000`                                          |
 | `TITLE`                 | 站点标题，默认 `中华诗词网`                                                  |
-| `SITE_ORIGIN`           | 站点对外访问地址，用于邮件链接                                               |
+| `SITE_ORIGIN`           | 站点对外访问地址，用于邮件链接与站点地图 / robots.txt                        |
 | `ORIGIN`                | 反向代理场景下用于 SvelteKit 表单 CSRF 来源校验                              |
 | `SMTP_*` / `MAIL_FROM*` | 邮件发送配置                                                                 |
 | `OSS_*`                 | 阿里云 OSS 上传配置                                                          |

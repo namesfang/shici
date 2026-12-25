@@ -53,25 +53,22 @@
 		}
 	}
 
-	function configForm(node: HTMLFormElement) {
-		const secret = node.dataset.secret === 'true';
-		const controller = enhance(node, () => {
-			return async ({ result, update }) => {
-				await update({ reset: false });
-				if (result.type !== 'success') return;
-				const dataObj =
-					result.data && typeof result.data === 'object'
-						? (result.data as { cleared?: unknown })
-						: null;
-				if (!secret && dataObj?.cleared !== true) return;
-				const input = node.querySelector<HTMLInputElement | HTMLTextAreaElement>(
-					'input[name="value"], textarea[name="value"]'
-				);
-				if (input) input.value = '';
-			};
-		});
-		return () => controller.destroy();
-	}
+	const configForm = enhance(({ formElement }) => {
+		const secret = formElement.dataset.secret === 'true';
+		return async ({ result, update }) => {
+			await update({ reset: false });
+			if (result.type !== 'success') return;
+			const dataObj =
+				result.data && typeof result.data === 'object'
+					? (result.data as { cleared?: unknown })
+					: null;
+			if (!secret && dataObj?.cleared !== true) return;
+			const input = formElement.querySelector<HTMLInputElement | HTMLTextAreaElement>(
+				'input[name="value"], textarea[name="value"]'
+			);
+			if (input) input.value = '';
+		};
+	});
 </script>
 
 {#snippet groupPanel()}

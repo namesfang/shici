@@ -62,6 +62,16 @@ export class PostRepository extends BaseRepository<'Post', typeof db.orm.Post> {
 			.all();
 	}
 
+	/** 站点地图分片：按 id 升序分页返回生成 URL 与 lastmod 所需字段 */
+	listSitemapEntries(offset: number, limit: number) {
+		return this.query()
+			.orderBy((p) => p.id.asc())
+			.select('id', 'dynastyId', 'createdAt', 'updatedAt')
+			.limit(limit)
+			.offset(offset)
+			.all();
+	}
+
 	listWithAuthorAndDynasty(ids: number[]) {
 		return this.query()
 			.where((p) => p.id.in(ids))

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { enhanceAttach } from '#lib/enhance-attach.js';
+	import { enhance } from '$app/forms';
 	import { page } from '$app/state';
 	import Segmented from '#lib/components/ui/Segmented.svelte';
 	import { Pagination, useFormMessage } from '#lib/components/ui';
@@ -56,7 +56,7 @@
 								<form
 									method="POST"
 									action={`?/remove&tab=${encodeURIComponent(data.tab)}`}
-									{@attach enhanceAttach}
+									{@attach enhance()}
 								>
 									<input type="hidden" name="id" value={item.id} />
 									<button type="submit" class="adm-btn adm-btn-danger">取消收藏</button>

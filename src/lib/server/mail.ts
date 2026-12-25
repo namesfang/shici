@@ -2,6 +2,9 @@ import 'dotenv/config';
 import { TITLE } from '$app/env/public';
 import { resolve4, resolveMx } from 'node:dns/promises';
 import nodemailer from 'nodemailer';
+import { resolveSiteOrigin } from './site.js';
+
+export { resolveSiteOrigin };
 
 export interface MailConfig {
 	host: string;
@@ -50,12 +53,6 @@ export function isValidEmail(value: string): boolean {
 	if (!EMAIL_PATTERN.test(email)) return false;
 	if (domain.startsWith('.') || domain.endsWith('.') || domain.includes('..')) return false;
 	return true;
-}
-
-/** 站点公开访问地址：优先 SITE_ORIGIN，其次请求来源，去掉末尾斜杠 */
-export function resolveSiteOrigin(fallback = ''): string {
-	const origin = env('SITE_ORIGIN') || fallback || 'http://localhost:5173';
-	return origin.replace(/\/+$/, '');
 }
 
 /** 读取 SMTP 配置；未配置 SMTP_HOST / 发件地址时返回 null（开发环境降级为日志输出） */

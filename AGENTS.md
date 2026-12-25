@@ -17,6 +17,13 @@
 - `pnpm prisma contract emit`（修改 `src/lib/server/prisma/contract.prisma` 后必须执行，重新生成 `contract.json` 与 `contract.d.ts`；`package.json` 中不存在 `contract:emit` 脚本）
 - `pnpm prisma migration plan --name <名称>` → `pnpm prisma db migrate` → `pnpm prisma db verify`（数据库结构变更流程）
 
+## 站点地图（Sitemap）
+
+- `/sitemap.xml` 为站点地图索引，按 sitemap 协议上限（50,000 条/文件）分片：`/sitemap-pages.xml`（固定入口页与朝代页）、`/sitemap-authors-{page}.xml`（诗人页）、`/sitemap-posts-{page}.xml`（诗词页）。
+- `/robots.txt` 由服务端动态生成，禁用 `/adm` 并输出 `Sitemap:` 索引地址。
+- 站点地址优先取环境变量 `SITE_ORIGIN`，未配置时回退请求来源（`resolveSiteOrigin`，见 `src/lib/server/site.ts`）；XML 构建、分页与缓存工具在 `src/lib/server/sitemap.ts`。
+- 新增可公开索引的页面时，同步更新 `sitemap-pages.xml` 或对应分片接口。
+
 ## 编码约定
 
 - Svelte 组件使用 runes 模式；`vite.config.ts` 已强制开启（`node_modules` 除外）。

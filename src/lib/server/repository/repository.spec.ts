@@ -232,4 +232,41 @@ describe('repository 层', () => {
 		expect(await repos.userCollection.countByPostId(post.id)).toBe(0);
 		expect(await repos.correction.countByPostId(post.id)).toBe(0);
 	});
+
+	it('站点地图分片查询按 id 升序返回 URL 与时间字段', async () => {
+		const dynasty = await repos.dynasty.create({ name: '元' });
+		const author = await repos.author.create({
+			dynastyId: dynasty.id,
+			fullname: '马致远',
+			profiles: '元曲四大家之一'
+		});
+		const form = await repos.form.create({ name: '曲' });
+		const first = await repos.post.create({
+			dynastyId: dynasty.id,
+			authorId: author.id,
+			formId: form.id,
+			title: '天净沙·秋思'
+		});
+		const second = await repos.post.create({
+			dynastyId: dynasty.id,
+			authorId: author.id,
+			formId: form.id,
+			title: '寿阳曲·江天暮雪'
+		});
+
+		const allPosts = await repos.post.listSitemapEntries(0, 100);
+		const firstIndex = allPosts.findIndex((row) => row.id === first.id);
+		expect(firstIndex).toBeGreaterThanOrEqual(0);
+		const postPage = await repos.post.listSitemapEntries(firstIndex, 1);
+		expect(postPage).toHaveLength(1);
+		expect(postPage[0]).toMatchObject({ id: first.id, dynastyId: dynasty.id });
+		expect(postPage[0]?.createdAt).toBeInstanceOf(Date);
+		expect(postPage[0]?.updatedAt ?? postPage[0]?.createdAt).toBeInstanceOf(Date);
+		expect(second.id).toBeGreaterThan(first.id);
+
+		const allAuthors = await repos.author.listSitemapEntries(0, 100);
+		const authorRow = allAuthors.find((row) => row.id === author.id);
+		expect(authorRow).toMatchObject({ id: author.id });
+		expect(authorRow?.createdAt).toBeInstanceOf(Date);
+	});
 });

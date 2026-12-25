@@ -1,6 +1,6 @@
 #!/usr/bin/env -S node
-import type { Contract as End } from '../../snapshots/ae5ae37bc809a856b0ae40606728383a10a5ce0ff4f001e6d22b386a613f7da1/contract';
-import endContract from '../../snapshots/ae5ae37bc809a856b0ae40606728383a10a5ce0ff4f001e6d22b386a613f7da1/contract.json' with { type: 'json' };
+import type { Contract as End } from '../../snapshots/ecae5a1a3f8d13c34f64c8832afa28d4488aac76f47e8ad1b62762037f078376/contract';
+import endContract from '../../snapshots/ecae5a1a3f8d13c34f64c8832afa28d4488aac76f47e8ad1b62762037f078376/contract.json' with { type: 'json' };
 import {
   Migration,
   MigrationCLI,
@@ -116,6 +116,11 @@ export default class M extends Migration<never, End> {
           col('content', 'TEXT', { notNull: true, codecRef: { codecId: 'sqlite/text@1' } }),
           col('id', 'INTEGER PRIMARY KEY AUTOINCREMENT'),
           col('post_id', 'INTEGER', { notNull: true, codecRef: { codecId: 'sqlite/integer@1' } }),
+          col('visit_count', 'INTEGER', {
+            notNull: true,
+            default: lit('0'),
+            codecRef: { codecId: 'sqlite/integer@1' },
+          }),
         ],
         constraints: [foreignKey(['post_id'], 'post', ['id'])],
       }),

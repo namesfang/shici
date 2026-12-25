@@ -132,7 +132,7 @@
     "execute": [
       {
         "description": "create table \"content\"",
-        "sql": "CREATE TABLE \"content\" (\n  \"content\" TEXT NOT NULL,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"post_id\" INTEGER NOT NULL,\n  FOREIGN KEY (\"post_id\") REFERENCES \"post\" (\"id\")\n)",
+        "sql": "CREATE TABLE \"content\" (\n  \"content\" TEXT NOT NULL,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"post_id\" INTEGER NOT NULL,\n  \"visit_count\" INTEGER NOT NULL DEFAULT 0,\n  FOREIGN KEY (\"post_id\") REFERENCES \"post\" (\"id\")\n)",
         "params": []
       }
     ],
@@ -151,7 +151,7 @@
       },
       {
         "description": "verify table \"content\" has exactly its columns",
-        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('content')) = 3 AND (SELECT COUNT(*) FROM pragma_table_info('content') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('content', 'text', 1, 0), ('id', 'integer', 0, 1), ('post_id', 'integer', 1, 0))) = 3"
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('content')) = 4 AND (SELECT COUNT(*) FROM pragma_table_info('content') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('content', 'text', 1, 0), ('id', 'integer', 0, 1), ('post_id', 'integer', 1, 0), ('visit_count', 'integer', 1, 0))) = 4"
       }
     ]
   },

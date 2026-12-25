@@ -3,7 +3,7 @@
 	import { applyAction, deserialize } from '$app/forms';
 	import { refreshAll } from '$app/navigation';
 	import { page } from '$app/state';
-	import { enhanceAttach } from '#lib/enhance-attach.js';
+	import { enhance } from '$app/forms';
 	import {
 		Button,
 		Field,
@@ -152,7 +152,7 @@
 						<td>
 							<div class="cell-actions">
 								<a href="/adm/user-group?edit={item.id}" class="adm-btn adm-btn-sm">编辑</a>
-								<form method="POST" action="?/delete" {@attach enhanceAttach}>
+								<form method="POST" action="?/delete" {@attach enhance()}>
 									<input type="hidden" name="id" value={item.id} />
 									<button type="submit" class="adm-btn adm-btn-danger">删除</button>
 								</form>

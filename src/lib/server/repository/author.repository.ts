@@ -48,6 +48,16 @@ export class AuthorRepository extends BaseRepository<'Author', typeof db.orm.Aut
 			.all();
 	}
 
+	/** 站点地图分片：按 id 升序分页返回生成 URL 与 lastmod 所需字段 */
+	listSitemapEntries(offset: number, limit: number) {
+		return this.query()
+			.orderBy((a) => a.id.asc())
+			.select('id', 'createdAt', 'updatedAt')
+			.limit(limit)
+			.offset(offset)
+			.all();
+	}
+
 	searchNames(pattern: string, limit = 300) {
 		return this.query()
 			.where((a) => a.fullname.like(pattern))

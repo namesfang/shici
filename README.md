@@ -141,6 +141,12 @@ pnpm-workspace.yaml             # workspace / skills 配置
 - 后台维护：`(adm)/adm/configuration`，仅超管可访问；按分组使用 `Tabs` 展示配置项，修改后自动提交当前字段；`default_password` 保存时经 `extra.encoder=password_hash` 转为哈希且不回显，管理员新增用户留空密码或重置密码时直接将该配置值作为 `user_credential.hash`。
 - 前台设置页：`(app)/settings`，按 `parentId` 分组渲染公开叶子配置项；`options` 在服务端解析（`dict://` 查仓库、`/path` 走后端代理）；提交保存仅超管可执行，并按白名单校验提交的 key、仅更新公开叶子项。
 
+## 站点地图
+
+- `/sitemap.xml`：站点地图索引，按 sitemap 协议上限（50,000 条/文件）分片指向 `/sitemap-pages.xml`（固定入口与朝代页）、`/sitemap-authors-{page}.xml`（诗人页）与 `/sitemap-posts-{page}.xml`（诗词页），条目附带 `lastmod`。
+- `/robots.txt`：动态输出，保留 `Disallow: /adm` 并声明 `Sitemap: {站点地址}/sitemap.xml`。
+- 站点地址优先取环境变量 `SITE_ORIGIN`，未配置时取请求来源；XML 工具与分页逻辑位于 `src/lib/server/sitemap.ts`。
+
 ## 测试
 
 - `pnpm test:unit` 运行两个 Vitest project：

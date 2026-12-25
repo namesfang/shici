@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { enhanceAttach } from '#lib/enhance-attach.js';
+	import { enhance } from '$app/forms';
 	import { page } from '$app/state';
 	import { Pagination, useFormMessage } from '#lib/components/ui';
 	import { formatDate } from '#lib/format.js';
@@ -77,14 +77,14 @@
 						<td class="nowrap">{formatDate(item.createdAt)}</td>
 						<td>
 							<div class="cell-actions">
-								<form method="POST" action="?/process" {@attach enhanceAttach}>
+								<form method="POST" action="?/process" {@attach enhance()}>
 									<input type="hidden" name="id" value={item.id} />
 									<input type="hidden" name="processed" value={item.processed ? '0' : '1'} />
 									<button type="submit" class="adm-btn adm-btn-sm">
 										{item.processed ? '重开' : '标记处理'}
 									</button>
 								</form>
-								<form method="POST" action="?/delete" {@attach enhanceAttach}>
+								<form method="POST" action="?/delete" {@attach enhance()}>
 									<input type="hidden" name="id" value={item.id} />
 									<button type="submit" class="adm-btn adm-btn-danger">删除</button>
 								</form>

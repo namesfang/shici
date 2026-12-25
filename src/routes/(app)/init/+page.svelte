@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { enhanceAttach } from '#lib/enhance-attach.js';
+	import { enhance } from '$app/forms';
 	import { Brand, useFormMessage } from '#lib/components/ui';
 	import type { ActionData, PageData } from './$types';
 
@@ -12,7 +12,7 @@
 </svelte:head>
 
 <div class="container init-wrap">
-	<form method="POST" {@attach enhanceAttach} class="init-card paper-card">
+	<form method="POST" {@attach enhance()} class="init-card paper-card">
 		<div class="brand-center"><Brand text="启" solid trailing={data.env.TITLE} /></div>
 		<h1>初始化站点</h1>
 		<p class="intro">当前尚无用户，创建首位超级管理员后即可进入后管端</p>
