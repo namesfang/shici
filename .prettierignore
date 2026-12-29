@@ -1,0 +1,17 @@
+# Package Managers
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+bun.lock
+bun.lockb
+
+# Miscellaneous
+/static/
+
+# Generated Prisma 8 contract artifacts
+src/lib/server/prisma/contract.json
+src/lib/server/prisma/contract.d.ts
+src/lib/server/prisma/ops.json
+src/lib/server/prisma/migration.json
+/migrations/
+/src/lib/server/vendor/
