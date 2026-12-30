@@ -55,7 +55,7 @@ export type {
 } from './Segmented.svelte';
 
 export { default as Dropdown } from './Dropdown.svelte';
-export type { DropdownItem } from './dropdown.js';
+export type { DropdownItem, DropdownSize } from './dropdown.js';
 
 export { default as Pagination } from './Pagination.svelte';
 export type { PaginationSize, PaginationTotalFormatter } from './Pagination.svelte';

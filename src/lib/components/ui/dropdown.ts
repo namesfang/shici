@@ -1,3 +1,5 @@
+export type DropdownSize = 'small' | 'middle' | 'large';
+
 export type DropdownItem = {
 	label: string;
 	/** 点击后跳转的地址；与 post 同时设置时以 POST 表单提交 */

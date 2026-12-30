@@ -1,17 +1,22 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import type { DropdownItem } from './dropdown.js';
+	import type { DropdownItem, DropdownSize } from './dropdown.js';
 
 	let {
 		items,
 		label = '菜单',
 		align = 'end',
+		size = 'middle',
+		bordered = true,
 		triggerHref,
 		children
 	}: {
 		items: DropdownItem[];
 		label?: string;
 		align?: 'start' | 'end';
+		size?: DropdownSize;
+		/** 是否显示触发器边框，默认 true；为 false 时触发器无边框 */
+		bordered?: boolean;
 		/** 设置后触发器渲染为链接，点击跳转到该地址，悬停 / 方向键仍可展开菜单 */
 		triggerHref?: string;
 		children: Snippet;
@@ -97,7 +102,13 @@
 <svelte:window onpointerdown={handleWindowPointerDown} onkeydown={handleWindowKeydown} />
 
 <div
-	class={['dropdown', `align-${align}`, open && 'is-open']}
+	class={[
+		'dropdown',
+		`align-${align}`,
+		`size-${size}`,
+		!bordered && 'borderless',
+		open && 'is-open'
+	]}
 	role="group"
 	bind:this={root}
 	onpointerenter={handlePointerEnter}
@@ -211,6 +222,17 @@
 		outline-offset: 2px;
 	}
 
+	.dropdown.borderless .dropdown-trigger {
+		border-color: transparent;
+		background: transparent;
+	}
+
+	.dropdown.borderless .dropdown-trigger:hover,
+	.dropdown.borderless.is-open .dropdown-trigger {
+		border-color: transparent;
+		background: var(--cinnabar-wash);
+	}
+
 	.dropdown-menu {
 		position: absolute;
 		top: calc(100% + 8px);
@@ -294,5 +316,37 @@
 	.dropdown-item.danger:focus-visible {
 		background: var(--cinnabar);
 		color: var(--ink-inverse);
+	}
+
+	.dropdown.size-small .dropdown-trigger {
+		gap: 6px;
+		padding: 1px 8px 1px 1px;
+		font-size: 12px;
+	}
+
+	.dropdown.size-small .dropdown-menu {
+		min-width: 128px;
+		padding: 4px;
+	}
+
+	.dropdown.size-small .dropdown-item {
+		padding: 6px 10px;
+		font-size: 12px;
+	}
+
+	.dropdown.size-large .dropdown-trigger {
+		gap: 10px;
+		padding: 5px 14px 5px 5px;
+		font-size: 14px;
+	}
+
+	.dropdown.size-large .dropdown-menu {
+		min-width: 168px;
+		padding: 8px;
+	}
+
+	.dropdown.size-large .dropdown-item {
+		padding: 10px 14px;
+		font-size: 14px;
 	}
 </style>
