@@ -13,10 +13,10 @@
 		/>
 		<script>
 			var _hmt = _hmt || [];
-			(function() {
-				var hm = document.createElement("script");
-				hm.src = "https://hm.baidu.com/hm.js?ae4dc02033780c1e6c33e9963af4bcda";
-				var s = document.getElementsByTagName("script")[0]; 
+			(function () {
+				var hm = document.createElement('script');
+				hm.src = 'https://hm.baidu.com/hm.js?ae4dc02033780c1e6c33e9963af4bcda';
+				var s = document.getElementsByTagName('script')[0];
 				s.parentNode.insertBefore(hm, s);
 			})();
 
@@ -32,6 +32,26 @@
 					document.documentElement.dataset.theme = theme;
 				} catch (e) {
 					document.documentElement.dataset.theme = 'light';
+				}
+			})();
+
+			(function () {
+				try {
+					var savedFont = localStorage.getItem('shici-poem-font');
+					document.documentElement.dataset.poemFont =
+						savedFont === 'kai' || savedFont === 'fang' ? savedFont : 'song';
+				} catch (e) {
+					document.documentElement.dataset.poemFont = 'song';
+				}
+			})();
+
+			(function () {
+				try {
+					var savedSize = localStorage.getItem('shici-poem-size');
+					document.documentElement.dataset.poemSize =
+						savedSize === 'sm' || savedSize === 'lg' ? savedSize : 'md';
+				} catch (e) {
+					document.documentElement.dataset.poemSize = 'md';
 				}
 			})();
 		</script>
