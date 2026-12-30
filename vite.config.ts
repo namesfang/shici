@@ -5,7 +5,8 @@ import { sveltekit } from '@sveltejs/kit/vite';
 
 export default defineConfig({
 	server: {
-		host: true
+		host: true,
+		port: 9979,
 	},
 	plugins: [
 		sveltekit({
