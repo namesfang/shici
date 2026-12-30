@@ -2,7 +2,8 @@
 	import { deserialize } from '$app/forms';
 	import { goto, refreshAll } from '$app/navigation';
 	import { page } from '$app/state';
-	import { Columns3, Copy, Flag, Heart, Search } from '@lucide/svelte';
+	import { ALargeSmall, Columns3, Copy, Flag, Heart, Search, Type } from '@lucide/svelte';
+	import { onMount } from 'svelte';
 	import CorrectionModal from '#lib/components/(app)/CorrectionModal.svelte';
 	import Seal from '#lib/components/Seal.svelte';
 	import { Button, inject } from '#lib/components/ui';
@@ -11,9 +12,58 @@
 	let { data }: { data: PageData } = $props();
 	const message = inject();
 	let vertical = $state(false);
-	let authorExpanded = $state(false);
 	let correctionOpen = $state(false);
 	let favoritePending = $state(false);
+
+	type PoemFont = 'song' | 'kai' | 'fang';
+	const poemFonts: { value: PoemFont; label: string }[] = [
+		{ value: 'song', label: '宋体' },
+		{ value: 'kai', label: '楷体' },
+		{ value: 'fang', label: '仿宋' }
+	];
+	let poemFont = $state<PoemFont>('song');
+	let poemFontLabel = $derived(poemFonts.find((item) => item.value === poemFont)?.label ?? '宋体');
+
+	type PoemSize = 'sm' | 'md' | 'lg';
+	const poemSizes: { value: PoemSize; label: string }[] = [
+		{ value: 'sm', label: '小字' },
+		{ value: 'md', label: '中字' },
+		{ value: 'lg', label: '大字' }
+	];
+	let poemSize = $state<PoemSize>('md');
+	let poemSizeLabel = $derived(poemSizes.find((item) => item.value === poemSize)?.label ?? '中字');
+
+	onMount(() => {
+		// 首屏已由 app.html 内联脚本按 localStorage 写入 data-poem-font，这里同步按钮展示状态
+		const saved = document.documentElement.dataset.poemFont;
+		poemFont = saved === 'kai' || saved === 'fang' ? saved : 'song';
+		const savedSize = document.documentElement.dataset.poemSize;
+		poemSize = savedSize === 'sm' || savedSize === 'lg' ? savedSize : 'md';
+	});
+
+	function cyclePoemFont() {
+		const index = poemFonts.findIndex((item) => item.value === poemFont);
+		const next = poemFonts[(index + 1) % poemFonts.length] ?? poemFonts[0];
+		poemFont = next.value;
+		document.documentElement.dataset.poemFont = next.value;
+		try {
+			localStorage.setItem('shici-poem-font', next.value);
+		} catch {
+			// 隐私模式下忽略存储失败
+		}
+	}
+
+	function cyclePoemSize() {
+		const index = poemSizes.findIndex((item) => item.value === poemSize);
+		const next = poemSizes[(index + 1) % poemSizes.length] ?? poemSizes[0];
+		poemSize = next.value;
+		document.documentElement.dataset.poemSize = next.value;
+		try {
+			localStorage.setItem('shici-poem-size', next.value);
+		} catch {
+			// 隐私模式下忽略存储失败
+		}
+	}
 
 	async function handleFavorite() {
 		if (favoritePending || !data.user) return;
@@ -221,6 +271,15 @@
 	});
 
 	$effect(() => {
+		// 切换正文字体或字号后字形尺寸变化，竖排下需重新测量内容宽度与滑块位置
+		const font = poemFont;
+		const size = poemSize;
+		if (!vertical || !font || !size) return;
+		const frame = requestAnimationFrame(measure);
+		return () => cancelAnimationFrame(frame);
+	});
+
+	$effect(() => {
 		if (!vertical || !trackEl) {
 			trackWidth = 0;
 			return;
@@ -372,6 +431,30 @@
 			<Button
 				shape="round"
 				type="text"
+				onclick={cyclePoemFont}
+				title="切换正文字体（宋体 / 楷体 / 仿宋）"
+				ariaLabel={`切换正文字体，当前${poemFontLabel}`}
+			>
+				{#snippet icon()}
+					<Type size={17} strokeWidth={1.6} />
+				{/snippet}
+				{poemFontLabel}
+			</Button>
+			<Button
+				shape="round"
+				type="text"
+				onclick={cyclePoemSize}
+				title="切换正文字号（小字 / 中字 / 大字）"
+				ariaLabel={`切换正文字号，当前${poemSizeLabel}`}
+			>
+				{#snippet icon()}
+					<ALargeSmall size={17} strokeWidth={1.6} />
+				{/snippet}
+				{poemSizeLabel}
+			</Button>
+			<Button
+				shape="round"
+				type="text"
 				class={vertical ? 'is-active' : ''}
 				onclick={() => (vertical = !vertical)}
 				title="切换横排与竖排阅读"
@@ -409,11 +492,8 @@
 						<a href="/author/{data.detail.authorId}">{data.detail.author.fullname}</a>
 					</h2>
 				</div>
-				<Button shape="round" ghost onclick={() => (authorExpanded = !authorExpanded)}>
-					{authorExpanded ? '收起' : '展开'}
-				</Button>
 			</div>
-			<p class={['profile-text', !authorExpanded && 'clamped']}>{data.detail.author.profiles}</p>
+			<p class="profile-text">{data.detail.author.profiles}</p>
 		</section>
 	{/if}
 
@@ -552,9 +632,29 @@
 		flex-direction: column;
 		align-items: center;
 		gap: clamp(14px, 2.4vw, 24px);
+		font-family: var(--font-serif);
 		font-size: clamp(1.16rem, 2.3vw, 1.55rem);
 		letter-spacing: 0.16em;
 		line-height: 2.1;
+	}
+
+	/* 字体切换：由 html[data-poem-font] 驱动（首屏脚本见 src/app.html），作用于标题与诗词正文 */
+	:global(html[data-poem-font='kai']) .poem-head h1,
+	:global(html[data-poem-font='kai']) .poem-body {
+		font-family: var(--font-kai);
+	}
+
+	:global(html[data-poem-font='fang']) .poem-head h1,
+	:global(html[data-poem-font='fang']) .poem-body {
+		font-family: var(--font-fang);
+	}
+
+	:global(html[data-poem-size='sm']) .poem-body {
+		font-size: clamp(1rem, 2vw, 1.32rem);
+	}
+
+	:global(html[data-poem-size='lg']) .poem-body {
+		font-size: clamp(1.34rem, 2.7vw, 1.82rem);
 	}
 
 	.couplet {
@@ -723,14 +823,6 @@
 		line-height: 2;
 		color: var(--ink-soft);
 		white-space: pre-wrap;
-	}
-
-	.profile-text.clamped {
-		display: -webkit-box;
-		line-clamp: 3;
-		-webkit-line-clamp: 3;
-		-webkit-box-orient: vertical;
-		overflow: hidden;
 	}
 
 	.nearby {

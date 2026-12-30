@@ -45,6 +45,9 @@
 	--font-sans:
 		-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue',
 		sans-serif;
+	/* 诗词正文可选字体：优先本机书法字体，缺失时回退到默认宋体栈 */
+	--font-kai: 'Kaiti SC', 'STKaiti', 'KaiTi', '楷体', var(--font-serif);
+	--font-fang: 'FangSong', 'STFangsong', '仿宋', var(--font-serif);
 
 	--container: 1160px;
 	--radius: 4px;
@@ -107,7 +110,12 @@ body {
 		radial-gradient(circle at 12% 8%, var(--cinnabar-glow), transparent 38%),
 		radial-gradient(circle at 88% 92%, var(--jade-wash), transparent 42%),
 		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
-	background-repeat: no-repeat;
+	/* 按层指定：前两层光晕铺满视口不重复，第三层宣纸噪点平铺整页 */
+	background-repeat: no-repeat, no-repeat, repeat;
+	background-size:
+		auto,
+		auto,
+		180px 180px;
 	color: var(--ink);
 	font-family: var(--font-serif);
 	font-size: 16px;
@@ -385,7 +393,8 @@ img {
 .seal-sm {
 	width: 26px;
 	height: 26px;
-	font-size: 14px;
+	font-size: 15px;
+	font-weight: 500;
 }
 
 .seal-lg {
