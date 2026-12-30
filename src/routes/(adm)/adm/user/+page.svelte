@@ -183,7 +183,14 @@
 									<Button size="small" onclick={() => openEdit(item)}>编辑</Button>
 									<form method="POST" action="?/resetPassword" {@attach enhance()}>
 										<input type="hidden" name="id" value={item.id} />
-										<Button htmlType="submit" size="small">重置密码</Button>
+										<Popconfirm
+											title="确认重置该用户密码？"
+											description="重置后原密码立即失效，新密码将按系统设置生成，请及时告知用户并妥善保管。"
+											okText="重置"
+											danger
+										>
+											<Button htmlType="submit" size="small">重置密码</Button>
+										</Popconfirm>
 									</form>
 									{#if item.id !== data.currentUserId}
 										<form method="POST" action="?/delete" {@attach enhance()}>
