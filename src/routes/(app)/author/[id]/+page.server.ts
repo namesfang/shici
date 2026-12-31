@@ -44,7 +44,12 @@ export const load: PageServerLoad = async ({ params, url, cookies }) => {
 		? (await repositories.userCollection.findByUserAndAuthor(user.id, authorId)) !== null
 		: false;
 
-	return { ...data, favorited, title: data.author.fullname };
+	return {
+		...data,
+		favorited,
+		title: data.author.fullname,
+		description: `${data.author.fullname}：${data.author.profiles || '诗人小传'}`
+	};
 };
 
 export const actions: Actions = {

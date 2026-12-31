@@ -8,14 +8,6 @@
 	let { data }: { data: PageData } = $props();
 </script>
 
-<svelte:head>
-	<meta
-		name="description"
-		content="{data.env
-			.TITLE}收录 {data.postCount} 首诗词、{data.authorCount} 位诗人，按朝代、诗人、诗句检索，免费开放阅读。"
-	/>
-</svelte:head>
-
 {#if data.notice}
 	<div class="container notice-wrap">
 		<SiteNotice text={data.notice} />

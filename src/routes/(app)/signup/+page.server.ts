@@ -2,6 +2,7 @@ import { timingSafeEqual } from 'node:crypto';
 import { fail, redirect, type Cookies } from '@sveltejs/kit';
 import { z } from 'zod';
 import type { Actions, PageServerLoad } from './$types';
+import { TITLE } from '$app/env/public';
 import { hashPassword, hmac, resolveDefaultGroupId, setSessionCookie } from '#lib/server/auth.js';
 import { loginEnabled, signupEnabled } from '#lib/server/auth-switches.js';
 import { repositories, transaction } from '#lib/server/repository/index.js';
@@ -90,7 +91,8 @@ export const load: PageServerLoad = async ({ cookies }) => {
 		requireCaptcha,
 		captcha: requireCaptcha ? createCaptcha() : null,
 		enabled,
-		loginEnabled: canLogin
+		loginEnabled: canLogin,
+		description: `注册${TITLE}账号，收藏喜爱的诗词与诗人，管理个人书房。`
 	};
 };
 

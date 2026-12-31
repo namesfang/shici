@@ -53,7 +53,12 @@ export const load: PageServerLoad = async ({ params, cookies }) => {
 		? (await repositories.userCollection.findByUserAndPost(user.id, postId)) !== null
 		: false;
 
-	return { ...detail, favorited, title: detail.detail.title };
+	return {
+		...detail,
+		favorited,
+		title: detail.detail.title,
+		description: `${detail.detail.title}，${detail.detail.dynasty?.name ?? ''}·${detail.detail.author?.fullname ?? ''}：${detail.couplets.flat().join('')}`
+	};
 };
 
 export const actions: Actions = {

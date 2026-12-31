@@ -296,11 +296,6 @@
 
 <svelte:head>
 	<title>{data.detail.title} · {data.detail.author?.fullname ?? ''} · {data.env.TITLE}</title>
-	<meta
-		name="description"
-		content="{data.detail.title}，{data.detail.dynasty?.name ?? ''}·{data.detail.author?.fullname ??
-			''}：{data.couplets.flat().join('')}"
-	/>
 </svelte:head>
 
 <div class="container detail-wrap">

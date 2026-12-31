@@ -42,10 +42,6 @@
 	}
 </script>
 
-<svelte:head>
-	<meta name="description" content="{data.author.fullname}：{data.author.profiles || '诗人小传'}" />
-</svelte:head>
-
 <div class="container author-wrap">
 	<nav class="breadcrumb" aria-label="面包屑">
 		<a href="/">首页</a>

@@ -5,11 +5,16 @@
 	import Brand from '#lib/components/Brand.svelte';
 	import ThemeToggle from '#lib/components/ThemeToggle.svelte';
 	import UserBar from '#lib/components/UserBar.svelte';
+	import { defaultSiteDescription } from '#lib/seo.js';
 	import type { LayoutProps } from './$types';
 
 	let { data, children }: LayoutProps = $props();
 	let menuOpen = $state(false);
 	const siteTitle = $derived(data.env.TITLE);
+	const pageTitle = $derived(`${page.data.title ?? siteTitle} · ${siteTitle}`);
+	const description = $derived(
+		(page.data as { description?: string }).description ?? defaultSiteDescription(siteTitle)
+	);
 
 	let activeDynasty = $derived(/^\/(\d+)(?:\/|$)/.exec(page.url.pathname)?.[1] ?? null);
 
@@ -21,7 +26,12 @@
 </script>
 
 <svelte:head>
-	<title>{page.data.title ?? siteTitle} · {siteTitle}</title>
+	<title>{pageTitle}</title>
+	<meta name="description" content={description} />
+	<meta property="og:title" content={pageTitle} />
+	<meta property="og:description" content={description} />
+	<meta name="twitter:title" content={pageTitle} />
+	<meta name="twitter:description" content={description} />
 </svelte:head>
 
 <div class="site-shell">

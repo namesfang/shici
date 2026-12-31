@@ -2,7 +2,12 @@
 	import { TITLE } from '$app/env/public';
 	import Brand from '#lib/components/Brand.svelte';
 	import ErrorPanel from '#lib/components/ErrorPanel.svelte';
+	import { defaultSiteDescription } from '#lib/seo.js';
 </script>
+
+<svelte:head>
+	<meta name="description" content={defaultSiteDescription(TITLE)} />
+</svelte:head>
 
 <div class="fallback-shell">
 	<header class="fallback-head">

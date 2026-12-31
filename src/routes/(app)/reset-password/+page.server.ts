@@ -1,6 +1,7 @@
 import { fail } from '@sveltejs/kit';
 import { z } from 'zod';
 import type { Actions, PageServerLoad } from './$types';
+import { TITLE } from '$app/env/public';
 import { parseForm, str } from '#lib/server/form.js';
 import { hashResetSecret, resetPasswordByToken } from '#lib/server/password-reset.js';
 import { repositories } from '#lib/server/repository/index.js';
@@ -12,7 +13,7 @@ export const load: PageServerLoad = async ({ url }) => {
 		const row = await repositories.passwordResetToken.findByTokenHash(hashResetSecret(token));
 		valid = !!row && !row.used && new Date(row.expiresAt).getTime() > Date.now();
 	}
-	return { token, valid };
+	return { token, valid, description: `通过邮件链接重置${TITLE}账号密码。` };
 };
 
 const resetSchema = z.object({

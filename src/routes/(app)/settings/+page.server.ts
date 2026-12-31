@@ -1,6 +1,7 @@
 import { fail } from '@sveltejs/kit';
 import { z } from 'zod';
 import type { Actions, PageServerLoad } from './$types';
+import { TITLE } from '$app/env/public';
 import { getSessionUser } from '#lib/server/auth.js';
 import { repositories } from '#lib/server/repository/index.js';
 import { requireSuperAdmin } from '#lib/server/admin.js';
@@ -85,7 +86,8 @@ export const load: PageServerLoad = async ({ cookies, fetch }) => {
 
 	return {
 		canEdit: user?.isSuperAdmin ?? false,
-		groups: groups.filter((g) => g.fields.length > 0)
+		groups: groups.filter((g) => g.fields.length > 0),
+		description: `${TITLE}站点设置：查看并修改公开的系统配置项。`
 	};
 };
 

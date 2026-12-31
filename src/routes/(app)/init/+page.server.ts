@@ -1,6 +1,7 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { z } from 'zod';
 import type { Actions, PageServerLoad } from './$types';
+import { TITLE } from '$app/env/public';
 import { hashPassword, parseAdminGroupId, setSessionCookie } from '#lib/server/auth.js';
 import { parseForm, str } from '#lib/server/form.js';
 import {
@@ -43,7 +44,7 @@ const initSchema = z
 
 export const load: PageServerLoad = async () => {
 	if ((await repositories.user.count()) > 0) redirect(303, '/');
-	return {};
+	return { description: `初始化${TITLE}：创建首位超级管理员账号后即可进入后管端。` };
 };
 
 export const actions: Actions = {

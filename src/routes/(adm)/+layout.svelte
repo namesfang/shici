@@ -48,6 +48,7 @@
 
 <svelte:head>
 	<title>{currentTitle} · {siteTitle}后管</title>
+	<meta name="description" content={`${siteTitle}管理后台`} />
 </svelte:head>
 
 {#snippet navGroupLabel(item: NavGroupItem)}

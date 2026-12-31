@@ -1,4 +1,5 @@
 import type { PageServerLoad } from './$types';
+import { TITLE } from '$app/env/public';
 import { repositories } from '#lib/server/repository/index.js';
 
 const AUTHOR_PAGE_SIZE = 30;
@@ -30,9 +31,15 @@ export const load: PageServerLoad = async ({ url, parent }) => {
 	const page = Math.max(1, Number(url.searchParams.get('page')) || 1);
 	const keyword = (url.searchParams.get('keyword') ?? '').trim().slice(0, 80);
 
+	const data = await getAuthors(validDynasty, keyword, page);
+	const dynastyName = layout.dynasties.find((d) => d.id === validDynasty)?.name ?? '';
+
 	return {
-		...(await getAuthors(validDynasty, keyword, page)),
+		...data,
 		dynasties: layout.dynasties,
-		title: '诗人名录'
+		title: '诗人名录',
+		description: keyword
+			? `在${TITLE}诗人名录中搜索“${keyword}”，共找到 ${data.total} 位相关诗人。`
+			: `${TITLE}${dynastyName}诗人名录：收录 ${data.total} 位诗人，附小传与代表作品，可按朝代筛选。`
 	};
 };

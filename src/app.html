@@ -5,21 +5,26 @@
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="theme-color" content="#f6f1e7" />
 		<link rel="icon" href="/favicon.ico" sizes="any" />
-		<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512" />
+		<link rel="icon" type="image/png" sizes="512x512" href="/logo_512.png" />
+		<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 		<link rel="sitemap" type="application/xml" href="/sitemap.xml" />
-		<meta
-			name="description"
-			content="%SITE_TITLE% · 收录上至先秦下至当代诗词，宣纸墨韵，静心读诗。"
-		/>
+		<!-- 页面标题与描述随页面变化，由 (app)/+layout.svelte 输出；此处保留全站固定的分享与图标元数据 -->
+		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content="%SITE_TITLE%" />
+		<meta property="og:locale" content="zh_CN" />
+		<meta property="og:url" content="%SITE_URL%" />
+		<meta property="og:image" content="%SITE_ORIGIN%/og-image.png" />
+		<meta property="og:image:type" content="image/png" />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta property="og:image:alt" content="%SITE_TITLE% · 宣纸墨韵，静心读诗" />
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:image" content="%SITE_ORIGIN%/og-image.png" />
+		<meta name="twitter:image:alt" content="%SITE_TITLE% · 宣纸墨韵，静心读诗" />
+		<!-- 页面描述统一由 (app)/+layout.svelte 输出，避免与页面级 svelte:head 重复 -->
+		<!-- 生产环境页头扩展片段占位符：由部署仓库根目录的 baidu_analytics.html 等片段在服务端注入 -->
+		%ANALYTICS_HTML%
 		<script>
-			var _hmt = _hmt || [];
-			(function () {
-				var hm = document.createElement('script');
-				hm.src = 'https://hm.baidu.com/hm.js?ae4dc02033780c1e6c33e9963af4bcda';
-				var s = document.getElementsByTagName('script')[0];
-				s.parentNode.insertBefore(hm, s);
-			})();
-
 			(function () {
 				try {
 					var saved = localStorage.getItem('shici-theme');

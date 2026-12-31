@@ -1,3 +1,4 @@
+import { TITLE } from '$app/env/public';
 import { decodeConfigValue } from '#lib/components/(adm)/config-param.js';
 import { repositories } from '#lib/server/repository/index.js';
 import type { PageServerLoad } from './$types';
@@ -19,6 +20,7 @@ export const load: PageServerLoad = async () => {
 	return {
 		email: decodeConfigValue(emailRow?.value).trim(),
 		wechat: decodeConfigValue(wechatRow?.value).trim(),
-		qqGroup: decodeConfigValue(qqGroupRow?.value).trim()
+		qqGroup: decodeConfigValue(qqGroupRow?.value).trim(),
+		description: `联系${TITLE}：通过联系邮箱、QQ 讨论群或微信与我们取得联系。`
 	};
 };

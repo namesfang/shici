@@ -54,8 +54,9 @@ const MANAGED = [
 	'.env.example',
 	'.gitignore'
 ];
-// 不删除/覆盖：Git 元数据、服务器本地文件，以及直接维护在产物仓库中的 PM2 配置与部署文档
-const PROTECTED_TOP = /^(\.git|\.env(\..*)?|node_modules|ecosystem\.config\.cjs|DEPLOY\.md)$/;
+// 不删除/覆盖：Git 元数据、服务器本地文件，以及直接维护在产物仓库中的 PM2 配置、部署文档与带前缀的页头片段（如 baidu_analytics.html）
+const PROTECTED_TOP =
+	/^(\.git|\.env(\..*)?|node_modules|ecosystem\.config\.cjs|DEPLOY\.md|[a-z0-9]+_[^/]*\.html)$/;
 
 function log(message) {
 	console.log(`\n[deploy] ${message}`);

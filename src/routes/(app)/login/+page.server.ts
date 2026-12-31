@@ -2,6 +2,7 @@ import { fail, redirect } from '@sveltejs/kit';
 import bcrypt from 'bcryptjs';
 import { z } from 'zod';
 import type { Actions, PageServerLoad } from './$types';
+import { TITLE } from '$app/env/public';
 import { setSessionCookie } from '#lib/server/auth.js';
 import { loginEnabled, signupEnabled } from '#lib/server/auth-switches.js';
 import { repositories } from '#lib/server/repository/index.js';
@@ -27,7 +28,12 @@ export const load: PageServerLoad = async ({ url }) => {
 	const target = url.searchParams.get('redirectTo') ?? '/adm';
 	const redirectTo = target.startsWith('/') && !target.startsWith('//') ? target : '/adm';
 	const [enabled, canSignup] = await Promise.all([loginEnabled(), signupEnabled()]);
-	return { redirectTo, enabled, signupEnabled: canSignup };
+	return {
+		redirectTo,
+		enabled,
+		signupEnabled: canSignup,
+		description: `登录${TITLE}账号，收藏诗词与诗人，管理个人资料与纠错记录。`
+	};
 };
 
 export const actions: Actions = {

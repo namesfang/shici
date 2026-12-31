@@ -1,6 +1,7 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { z } from 'zod';
 import type { Actions, PageServerLoad } from './$types';
+import { TITLE } from '$app/env/public';
 import { parseForm, str } from '#lib/server/form.js';
 import {
 	isValidEmail,
@@ -13,7 +14,9 @@ import { repositories } from '#lib/server/repository/index.js';
 
 const requestSchema = z.object({ email: str });
 
-export const load: PageServerLoad = () => ({});
+export const load: PageServerLoad = () => ({
+	description: `通过注册邮箱找回${TITLE}账号密码。`
+});
 
 export const actions: Actions = {
 	request: async ({ request, url }) => {

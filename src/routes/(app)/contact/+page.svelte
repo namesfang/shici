@@ -28,10 +28,6 @@
 
 <svelte:head>
 	<title>联系方式 · {data.env.TITLE}</title>
-	<meta
-		name="description"
-		content="联系{data.env.TITLE}：通过联系邮箱、QQ 讨论群或微信与我们取得联系。"
-	/>
 </svelte:head>
 
 <div class="container contact-wrap">

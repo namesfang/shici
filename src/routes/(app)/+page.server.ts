@@ -1,4 +1,5 @@
 import type { PageServerLoad } from './$types';
+import { TITLE } from '$app/env/public';
 import { decodeConfigValue } from '#lib/components/(adm)/config-param.js';
 import { repositories } from '#lib/server/repository/index.js';
 
@@ -103,7 +104,11 @@ async function getHomeData() {
 	};
 }
 
-export const load: PageServerLoad = async () => ({
-	...(await getHomeData()),
-	title: '首页'
-});
+export const load: PageServerLoad = async () => {
+	const data = await getHomeData();
+	return {
+		...data,
+		title: '首页',
+		description: `${TITLE}收录 ${data.postCount} 首诗词、${data.authorCount} 位诗人，按朝代、诗人、诗句检索，免费开放阅读。`
+	};
+};

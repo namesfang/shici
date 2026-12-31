@@ -1,5 +1,6 @@
 import { error } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
+import { TITLE } from '$app/env/public';
 import { repositories } from '#lib/server/repository/index.js';
 
 const PAGE_SIZE = 50;
@@ -42,8 +43,13 @@ export const load: PageServerLoad = async ({ params, url, parent }) => {
 	const page = Math.max(1, Number(url.searchParams.get('page')) || 1);
 	const keyword = (url.searchParams.get('keyword') ?? '').trim().slice(0, 80);
 
+	const data = await getDynastyPosts(dynasty, page, keyword);
+
 	return {
-		...(await getDynastyPosts(dynasty, page, keyword)),
-		title: dynasty.name
+		...data,
+		title: dynasty.name,
+		description: keyword
+			? `在${TITLE}${dynasty.name}诗词中搜索“${keyword}”，共找到 ${data.total} 首相关作品。`
+			: `${TITLE}${dynasty.name}诗词：收录 ${data.total} 首作品、${data.authorCount} 位诗人，免费在线阅读。`
 	};
 };

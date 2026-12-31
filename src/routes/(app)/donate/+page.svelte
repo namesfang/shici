@@ -15,10 +15,6 @@
 
 <svelte:head>
 	<title>赞助支持 · {data.env.TITLE}</title>
-	<meta
-		name="description"
-		content="支持{data.env.TITLE}持续维护：使用支付宝或微信扫码请作者喝杯咖啡，感谢每一份支持。"
-	/>
 </svelte:head>
 
 <div class="container donate-wrap">
